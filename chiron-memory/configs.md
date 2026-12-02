@@ -13,3 +13,11 @@ What: Work-order status can't be moved from the session because the work-order t
 ## Workspace commands: `pnpm install`, `pnpm dev` (filters to @atlas/web), `pnpm test` (sing…
 
 What: Workspace commands: `pnpm install`, `pnpm dev` (filters to @atlas/web), `pnpm test` (single root Vitest config), `pnpm typecheck` (`pnpm -r typecheck`), `pnpm lint` (`eslint .`), `pnpm build` · Why: one command per task is a work-order requirement · Where: root package.json, vitest.config.ts · Learned: pnpm 12.6, Node 24 (.nvmrc) with engines floor Node 20; Vitest includes `packages/*/test/**/*.test.ts` and `apps/*/test/**/*.test.ts`. <!-- id: 2026-12-02T01:36:32.996Z-8 -->
+
+## Origin pushes through the github-taller SSH alias
+
+What: `origin` is `git@github-taller:andersonrocha-dev/atlas-hackathon.git`, not a plain `github.com` URL · Why: this machine carries three GitHub identities and the default `Host github.com` in ~/.ssh/config maps to a different (employer) account, so a plain URL authenticates as the wrong user and the push is rejected · Where: .git/config (remote origin), ~/.ssh/config (Host github-taller → id_ed25519_taller) · Learned: never normalize origin to a github.com URL — the alias is what selects the right key.
+
+## Commit author email is set per-repo, never globally
+
+What: `user.email` is set repo-locally to the owning GitHub account's `users.noreply.github.com` address (its numeric id plus login); the machine's global identity, a personal address, is deliberately left untouched · Why: commits must link to the andersonrocha-dev profile that owns this public repo, without publishing a personal address in public history or changing authorship for other projects on the machine · Where: .git/config [user] · Learned: on a machine with several GitHub identities, set user.email per repo — the global default silently misattributes commits.

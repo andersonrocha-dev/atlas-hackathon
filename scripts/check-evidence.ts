@@ -1,0 +1,229 @@
+/**
+ * Checks that every `Evidence` entry of an investigation report points at a real
+ * file inside the fixture root and that its excerpt is exactly the content of the
+ * referenced lines (spec §8.1, §10.1 "evidence ranges match repository content").
+ *
+ * Read-only by default: it never writes inside the fixture root.
+ *
+ *   pnpm check:evidence [--write] [reportPath...]
+ *
+ * `--write` refills the `excerpt` of entries whose path and line range already
+ * resolve, copying the real file content verbatim. It never invents content and
+ * never guesses a path or a range: a wrong path or an out-of-range anchor stays
+ * an issue for a human to re-anchor.
+ */
+import { existsSync, readdirSync, readFileSync, realpathSync, statSync, writeFileSync } from 'node:fs';
+import { isAbsolute, join, relative, resolve, sep } from 'node:path';
+import { fileURLToPath, pathToFileURL } from 'node:url';
+
+export interface EvidenceEntry {
+  id: string;
+  path: string;
+  startLine: number;
+  endLine: number;
+  excerpt: string;
+  sourceKind: string;
+  revision: string;
+}
+
+export type EvidenceIssueCode =
+  | 'invalid-report'
+  | 'invalid-entry'
+  | 'duplicate-id'
+  | 'path-outside-root'
+  | 'missing-file'
+  | 'invalid-range'
+  | 'excerpt-mismatch';
+
+export interface EvidenceIssue {
+  code: EvidenceIssueCode;
+  evidenceId?: string;
+  message: string;
+}
+
+/** Splits file text into lines, ignoring the newline that terminates the last line. */
+export function sourceLines(text: string): string[] {
+  return text.replace(/\n$/, '').split('\n');
+}
+
+/** The exact text of lines `startLine..endLine` (1-based, inclusive). */
+export function excerptOf(text: string, startLine: number, endLine: number): string {
+  return sourceLines(text).slice(startLine - 1, endLine).join('\n');
+}
+
+function isEvidenceEntry(value: unknown): value is EvidenceEntry {
+  if (!value || typeof value !== 'object') return false;
+  const e = value as Record<string, unknown>;
+  return (
+    typeof e.id === 'string' &&
+    typeof e.path === 'string' &&
+    typeof e.startLine === 'number' &&
+    typeof e.endLine === 'number' &&
+    typeof e.excerpt === 'string'
+  );
+}
+
+/**
+ * Validates every evidence entry of `report` against `fixtureRoot`.
+ * Returns an empty list when every entry resolves and matches.
+ */
+export function checkEvidence(fixtureRoot: string, report: unknown): EvidenceIssue[] {
+  const issues: EvidenceIssue[] = [];
+  const root = realpathSync(fixtureRoot);
+
+  const evidence = (report as { evidence?: unknown } | null)?.evidence;
+  if (!Array.isArray(evidence)) {
+    return [{ code: 'invalid-report', message: 'report must have an "evidence" array' }];
+  }
+
+  const seenIds = new Set<string>();
+  const textCache = new Map<string, string>();
+
+  for (const raw of evidence) {
+    if (!isEvidenceEntry(raw)) {
+      issues.push({ code: 'invalid-entry', message: 'evidence needs id, path, startLine, endLine and excerpt' });
+      continue;
+    }
+    const entry = raw;
+    const evidenceId = entry.id;
+
+    if (seenIds.has(evidenceId)) {
+      issues.push({ code: 'duplicate-id', evidenceId, message: `id "${evidenceId}" is used twice` });
+    }
+    seenIds.add(evidenceId);
+
+    if (isAbsolute(entry.path) || entry.path.includes('\\') || entry.path.split('/').includes('..')) {
+      issues.push({
+        code: 'path-outside-root',
+        evidenceId,
+        message: `"${entry.path}" must be a relative path inside the fixture root`,
+      });
+      continue;
+    }
+
+    const abs = resolve(root, entry.path);
+    if (!existsSync(abs) || !statSync(abs).isFile()) {
+      issues.push({ code: 'missing-file', evidenceId, message: `"${entry.path}" does not exist` });
+      continue;
+    }
+
+    const real = realpathSync(abs);
+    if (real !== root && !real.startsWith(root + sep)) {
+      issues.push({ code: 'path-outside-root', evidenceId, message: `"${entry.path}" resolves outside the fixture root` });
+      continue;
+    }
+
+    let text = textCache.get(real);
+    if (text === undefined) {
+      text = readFileSync(real, 'utf8');
+      textCache.set(real, text);
+    }
+    const lineCount = sourceLines(text).length;
+
+    if (!Number.isInteger(entry.startLine) || !Number.isInteger(entry.endLine) || entry.startLine < 1) {
+      issues.push({ code: 'invalid-range', evidenceId, message: `lines must be positive integers, got ${entry.startLine}-${entry.endLine}` });
+      continue;
+    }
+    if (entry.endLine < entry.startLine) {
+      issues.push({ code: 'invalid-range', evidenceId, message: `endLine ${entry.endLine} is before startLine ${entry.startLine}` });
+      continue;
+    }
+    if (entry.endLine > lineCount) {
+      issues.push({
+        code: 'invalid-range',
+        evidenceId,
+        message: `"${entry.path}" has ${lineCount} lines, range asks for ${entry.startLine}-${entry.endLine}`,
+      });
+      continue;
+    }
+
+    const actual = excerptOf(text, entry.startLine, entry.endLine);
+    if (actual !== entry.excerpt) {
+      issues.push({
+        code: 'excerpt-mismatch',
+        evidenceId,
+        message: `excerpt does not match ${entry.path}:${entry.startLine}-${entry.endLine}`,
+      });
+    }
+  }
+
+  return issues;
+}
+
+/**
+ * Returns a copy of `report` whose excerpts are refilled from the fixture root,
+ * plus the ids that changed. Entries whose path or range does not resolve are
+ * left untouched, so they keep failing `checkEvidence`.
+ */
+export function refillExcerpts(
+  fixtureRoot: string,
+  report: { evidence: EvidenceEntry[] },
+): { report: { evidence: EvidenceEntry[] }; refilled: string[] } {
+  const root = realpathSync(fixtureRoot);
+  const copy = structuredClone(report);
+  const refilled: string[] = [];
+
+  for (const entry of copy.evidence) {
+    const abs = resolve(root, entry.path);
+    if (isAbsolute(entry.path) || entry.path.split('/').includes('..')) continue;
+    if (!existsSync(abs) || !statSync(abs).isFile()) continue;
+    const text = readFileSync(abs, 'utf8');
+    if (entry.endLine > sourceLines(text).length || entry.startLine < 1 || entry.endLine < entry.startLine) continue;
+    const actual = excerptOf(text, entry.startLine, entry.endLine);
+    if (actual !== entry.excerpt) {
+      entry.excerpt = actual;
+      refilled.push(entry.id);
+    }
+  }
+
+  return { report: copy, refilled };
+}
+
+export const DEFAULT_FIXTURE_ROOT = fileURLToPath(new URL('../demo-target/', import.meta.url));
+export const DEFAULT_REPORTS_DIR = fileURLToPath(new URL('../packages/demo-fixtures/reports/', import.meta.url));
+
+export function listReportFiles(dir = DEFAULT_REPORTS_DIR): string[] {
+  return readdirSync(dir)
+    .filter((name) => name.endsWith('.json'))
+    .sort()
+    .map((name) => join(dir, name));
+}
+
+function main(): void {
+  const args = process.argv.slice(2);
+  const write = args.includes('--write');
+  const paths = args.filter((arg) => arg !== '--write');
+  const reports = paths.length > 0 ? paths.map((p) => resolve(p)) : listReportFiles();
+  const root = DEFAULT_FIXTURE_ROOT;
+  let failures = 0;
+
+  for (const file of reports) {
+    const label = relative(process.cwd(), file) || file;
+    const report = JSON.parse(readFileSync(file, 'utf8')) as { evidence: EvidenceEntry[] };
+
+    if (write) {
+      const { report: next, refilled } = refillExcerpts(root, report);
+      if (refilled.length > 0) {
+        writeFileSync(file, `${JSON.stringify(next, null, 2)}\n`);
+        console.log(`${label}: refilled ${refilled.length} excerpt(s): ${refilled.join(', ')}`);
+      }
+    }
+
+    const current = JSON.parse(readFileSync(file, 'utf8'));
+    const issues = checkEvidence(root, current);
+    if (issues.length === 0) {
+      const count = Array.isArray(current.evidence) ? current.evidence.length : 0;
+      console.log(`${label}: ${count} evidence entries match the fixture root`);
+      continue;
+    }
+    failures += issues.length;
+    for (const issue of issues) {
+      console.error(`[${issue.code}]${issue.evidenceId ? ` ${issue.evidenceId}:` : ''} ${issue.message}`);
+    }
+    console.error(`${label}: ${issues.length} issue(s)`);
+  }
+
+  if (failures > 0) process.exitCode = 1;
+}
+
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) main();

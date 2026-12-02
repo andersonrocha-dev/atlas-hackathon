@@ -18,9 +18,9 @@ What: `next dev` auto-generates `apps/atlas-web/AGENTS.md` (Next.js agent rules)
 
 What: The `types` field in the contracts tsconfig must include `node` (with `@types/node`), otherwise typecheck fails on Node globals · Why: — · Where: packages/analysis-contracts/tsconfig.json. <!-- id: 2026-12-02T01:36:32.996Z-11 -->
 
-## Evidence excerpts are not verified against real files, and the minimal valid fixture's ev…
+## Evidence excerpts are verified against the real files, but only for the demo-fixtures reports
 
-What: Evidence excerpts are not verified against real files, and the minimal valid fixture's evidence paths are illustrative and don't exist in demo-target · Why: it needs file access, so it belongs to the analysis package or scripts/validate-fixtures.ts · Where: packages/analysis-contracts/fixtures. <!-- id: 2026-12-02T01:36:32.996Z-12 -->
+What: `pnpm check:evidence` verifies that every `Evidence` entry of each report in `packages/demo-fixtures/reports/` resolves to a real file inside `demo-target` and that its excerpt is exactly those lines; `packages/analysis-contracts/fixtures/` is NOT covered and its paths are still illustrative · Why: the contract fixtures exercise the schema, not the seeded code, so anchoring them to real files would couple the contract package to demo-target · Where: scripts/check-evidence.ts, scripts/test/evidence.test.ts · Learned: moving a function in demo-target breaks `check:evidence` until the report is re-anchored — that is the check working, not a false alarm.
 
 ## ESLint uses only typescript-eslint rules (with .tsx covered); there is no Next.js or Reac…
 
@@ -33,3 +33,15 @@ What: Port 3000 is often taken by another local project, so `next dev` falls bac
 ## The atlas-web typecheck script is `next typegen && tsc --noEmit -p tsconfig.json`
 
 What: The atlas-web typecheck script is `next typegen && tsc --noEmit -p tsconfig.json` · Why: a fresh clone has no `.next` or `next-env.d.ts` route types, so plain `tsc` fails · Where: apps/atlas-web/package.json. <!-- id: 2026-12-02T01:36:32.996Z-9 -->
+
+## DOM tests for atlas-web need three jsdom polyfills and a vitest include that allows .tsx
+
+What: a test that renders the Atlas workspace must declare `// @vitest-environment jsdom` and polyfill `ResizeObserver` (React Flow), `Element.prototype.scrollTo` (the timeline auto-scrolls while a run plays) and `window.matchMedia` (the reduced-motion hook); the root vitest `include` covers `apps/*/test/**/*.test.{ts,tsx}` and the `.tsx` half was added for these suites · Why: jsdom implements none of the three, and without them every render throws before a single assertion runs · Where: vitest.config.ts, apps/atlas-web/test/workspace-ui.test.tsx · Learned: the replay advances one scheduled step per render, so a test must flush `vi.advanceTimersByTime(STEP_MS)` once per event inside its own `act()` — one big jump leaves the run stuck on event 1.
+
+## The bundled report fixtures are exported as `unknown` on purpose
+
+What: `cvsDemo2841Replay` and the state fixtures from `@atlas/demo-fixtures` are typed `unknown`; anything that needs a typed report must pass them through `loadReport()` and handle the `invalid` branch · Why: the app must prove a report validates before trusting it, and a typed export would let a consumer skip that · Where: packages/demo-fixtures/src/replay-reports.ts, apps/atlas-web/lib/load.ts · Learned: in tests, build a `REPORT` once via `loadReport` instead of reaching into the fixture, or typecheck fails with TS18046 even though the tests pass.
+
+## The impact graph does not re-fit when the window is resized
+
+What: React Flow's `fitView` prop fits only on first render, and nothing re-fits on resize, so resizing after a completed replay pushes the nodes outside the visible area and the graph looks empty while the summary still reads "Modules in view 15"; clicking Reset restores it · Why: only the Reset button calls `flow.fitView(...)`; there is no resize observer on the container · Where: apps/atlas-web/components/graph-view.tsx:174 and the `fitView` prop, recorded as QA-01 in docs/qa-report.md · Learned: an empty-looking graph after a window change is this, not lost data — check the viewport transform before suspecting the report.
