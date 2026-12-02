@@ -2,6 +2,7 @@
 
 import {
   Controls,
+  EdgeLabelRenderer,
   Handle,
   MarkerType,
   Panel,
@@ -10,6 +11,7 @@ import {
   ReactFlowProvider,
   useReactFlow,
   type Edge,
+  type EdgeProps,
   type Node,
   type NodeProps,
 } from '@xyflow/react';
@@ -17,7 +19,7 @@ import type { Disposition, GraphNode } from '@atlas/analysis-contracts';
 import { memo, useMemo, useRef } from 'react';
 import { DISPOSITION_META, edgeRole, LAYERS, layerOf, type EdgeRole } from '../lib/derive';
 import { useFitOnResize } from '../lib/fit-on-resize';
-import { layeredLayout, NODE_HEIGHT, NODE_WIDTH } from '../lib/layout';
+import { COLUMN_GAP, layeredLayout, NODE_HEIGHT, NODE_WIDTH } from '../lib/layout';
 import { usePrefersReducedMotion } from '../lib/use-reduced-motion';
 import { FilterBar } from './filter-bar';
 import { DISPOSITION_STYLE, DispositionTag } from './tags';
@@ -127,6 +129,56 @@ function LaneNode({ data }: NodeProps<LaneNodeType>) {
 
 const nodeTypes = { impact: ImpactNode, lane: LaneNode };
 
+/**
+ * An edge that spans more than one column cannot go straight across: it would
+ * be drawn over every box between its ends. This one leaves sideways into the
+ * gutter beside its column, drops to a reserved channel under the lanes, runs
+ * along it, then rises in the gutter beside the target and enters from the
+ * side. Every straight run is therefore in empty space: no segment of it can
+ * cross a node, whatever else is in those columns.
+ */
+function ChannelEdge({ sourceX, sourceY, targetX, targetY, markerEnd, style, label, data }: EdgeProps) {
+  const y = typeof data?.channelY === 'number' ? data.channelY : sourceY + 40;
+  const dropX = typeof data?.dropX === 'number' ? data.dropX : sourceX;
+  const riseX = typeof data?.riseX === 'number' ? data.riseX : targetX;
+  const r = 10;
+  const toDrop = Math.sign(dropX - sourceX) || 1;
+  const along = Math.sign(riseX - dropX) || 1;
+  const toTarget = Math.sign(targetX - riseX) || 1;
+  const d = [
+    `M ${sourceX} ${sourceY}`,
+    `L ${dropX - toDrop * r} ${sourceY}`,
+    `Q ${dropX} ${sourceY} ${dropX} ${sourceY + r}`,
+    `L ${dropX} ${y - r}`,
+    `Q ${dropX} ${y} ${dropX + along * r} ${y}`,
+    `L ${riseX - along * r} ${y}`,
+    `Q ${riseX} ${y} ${riseX} ${y - r}`,
+    `L ${riseX} ${targetY + r}`,
+    `Q ${riseX} ${targetY} ${riseX + toTarget * r} ${targetY}`,
+    `L ${targetX} ${targetY}`,
+  ].join(' ');
+  return (
+    <>
+      <path d={d} className="react-flow__edge-path" style={style} markerEnd={markerEnd} fill="none" />
+      {label && (
+        <EdgeLabelRenderer>
+          <div
+            style={{ position: 'absolute', transform: `translate(-50%, -50%) translate(${(dropX + riseX) / 2}px, ${y}px)` }}
+            className="pointer-events-none rounded bg-ink px-1 text-[11px] text-text"
+          >
+            {label}
+          </div>
+        </EdgeLabelRenderer>
+      )}
+    </>
+  );
+}
+
+const edgeTypes = { channel: ChannelEdge };
+
+/** Where a channel edge runs vertically: inside the gap between two columns. */
+const GUTTER = COLUMN_GAP / 2;
+
 const EDGE_LOOK: Record<EdgeRole, { dash?: string; width: number; opacity: number }> = {
   direct: { width: 2, opacity: 0.95 },
   transitive: { dash: '7 5', width: 1.75, opacity: 0.9 },
@@ -189,7 +241,24 @@ function ImpactMap({ vm, state, dispatch }: PanelProps) {
   const containerRef = useRef<HTMLDivElement>(null);
   const flow = useReactFlow();
   useFitOnResize(containerRef, () => void flow.fitView({ padding: 0.04 }));
-  const layout = useMemo(() => layeredLayout(report.nodes), [report]);
+  const layout = useMemo(() => layeredLayout(report.nodes, report.edges), [report]);
+
+  /**
+   * Edges that span two columns or more get a channel of their own under the
+   * lanes. Ordered by id, so the same report always assigns the same channels.
+   */
+  const channels = useMemo(() => {
+    const columnOf = (id: string) => Math.round((layout.positions.get(id)?.x ?? 0) / (NODE_WIDTH + COLUMN_GAP));
+    const long = report.edges
+      .filter((e) => layout.positions.has(e.source) && layout.positions.has(e.target))
+      .filter((e) => Math.abs(columnOf(e.target) - columnOf(e.source)) >= 2)
+      .map((e) => e.id)
+      .sort();
+    return {
+      y: new Map(long.map((id, index) => [id, layout.height + 34 + index * 18])),
+      depth: long.length === 0 ? 0 : 34 + long.length * 18,
+    };
+  }, [report, layout]);
   const selectedNode = state.selection?.type === 'node' ? state.selection.id : null;
   const running = vm.status === 'running';
 
@@ -203,7 +272,7 @@ function ImpactMap({ vm, state, dispatch }: PanelProps) {
         label: col.label,
         count: vm.visibleNodes.filter((n) => layerOf(n) === col.id).length,
         width: NODE_WIDTH + 20,
-        height: layout.height + 54,
+        height: layout.height + 54 + channels.depth,
       },
       selectable: false,
       draggable: false,
@@ -234,13 +303,21 @@ function ImpactMap({ vm, state, dispatch }: PanelProps) {
       };
     });
     return [...lanes, ...impact];
-  }, [layout, vm, selectedNode, running, dispatch]);
+  }, [layout, channels, vm, selectedNode, running, dispatch]);
 
   const edges = useMemo<Edge[]>(() => {
     return vm.visibleEdges.map((edge) => {
       const s = layout.positions.get(edge.source)!;
       const t = layout.positions.get(edge.target)!;
-      const [sh, th] = s.x < t.x ? ['r', 'l'] : s.x > t.x ? ['l', 'r'] : s.y < t.y ? ['b', 't'] : ['t', 'b'];
+      const channelY = channels.y.get(edge.id);
+      // A channel edge leaves and arrives from the side facing the way it
+      // travels, so both vertical runs happen in a gutter rather than a column.
+      const rightwards = s.x < t.x;
+      const [sh, th] = channelY !== undefined
+        ? rightwards ? ['r', 'l'] : ['l', 'r']
+        : s.x < t.x ? ['r', 'l'] : s.x > t.x ? ['l', 'r'] : s.y < t.y ? ['b', 't'] : ['t', 'b'];
+      const dropX = rightwards ? s.x + NODE_WIDTH + GUTTER : s.x - GUTTER;
+      const riseX = rightwards ? t.x - GUTTER : t.x + NODE_WIDTH + GUTTER;
       const role = edgeRole(vm.roles, edge.id);
       const look = EDGE_LOOK[role];
       const lit = vm.highlight?.edges.has(edge.id) ?? false;
@@ -252,7 +329,8 @@ function ImpactMap({ vm, state, dispatch }: PanelProps) {
         target: edge.target,
         sourceHandle: `${sh}-s`,
         targetHandle: `${th}-t`,
-        type: 'smoothstep',
+        type: channelY === undefined ? 'smoothstep' : 'channel',
+        data: channelY === undefined ? undefined : { channelY, dropX, riseX },
         label: lit ? `${edge.relation.replace('_', ' ')} (${edge.provenance})` : undefined,
         labelStyle: { fontSize: 11 },
         labelBgPadding: [4, 2] as [number, number],
@@ -268,7 +346,7 @@ function ImpactMap({ vm, state, dispatch }: PanelProps) {
         focusable: false,
       };
     });
-  }, [layout, vm]);
+  }, [layout, vm, channels]);
 
   return (
     <div ref={containerRef} className="h-full w-full">
@@ -276,6 +354,7 @@ function ImpactMap({ vm, state, dispatch }: PanelProps) {
         nodes={nodes}
         edges={edges}
         nodeTypes={nodeTypes}
+        edgeTypes={edgeTypes}
         fitView
         fitViewOptions={{ padding: 0.04 }}
         minZoom={0.3}

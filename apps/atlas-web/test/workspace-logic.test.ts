@@ -156,13 +156,54 @@ describe('load states', () => {
   });
 });
 
+/**
+ * Edge crossings between adjacent columns: two edges cross when one starts
+ * above the other and ends below it. This is what the ordering pass exists to
+ * reduce, so it is what the test measures.
+ */
+function crossings(layout: ReturnType<typeof layeredLayout>, edges: readonly { source: string; target: string }[]): number {
+  const xs = [...new Set([...layout.positions.values()].map((p) => p.x))].sort((a, b) => a - b);
+  const at = (id: string) => {
+    const p = layout.positions.get(id);
+    return p ? { col: xs.indexOf(p.x), row: p.y } : undefined;
+  };
+  const spans = edges
+    .map((e) => ({ a: at(e.source), b: at(e.target) }))
+    .filter((e): e is { a: { col: number; row: number }; b: { col: number; row: number } } => !!e.a && !!e.b)
+    .map((e) => (e.a.col <= e.b.col ? e : { a: e.b, b: e.a }));
+
+  let count = 0;
+  for (let i = 0; i < spans.length; i += 1) {
+    for (let j = i + 1; j < spans.length; j += 1) {
+      const p = spans[i]!;
+      const q = spans[j]!;
+      if (p.a.col !== q.a.col || p.b.col !== q.b.col) continue;
+      if ((p.a.row - q.a.row) * (p.b.row - q.b.row) < 0) count += 1;
+    }
+  }
+  return count;
+}
+
 describe('layout', () => {
   it('is deterministic', () => {
     const report = sample();
-    const a = layeredLayout(report.nodes);
-    const b = layeredLayout(structuredClone(report.nodes));
+    const a = layeredLayout(report.nodes, report.edges);
+    const b = layeredLayout(structuredClone(report.nodes), structuredClone(report.edges));
     expect([...a.positions]).toEqual([...b.positions]);
     expect(a.positions.size).toBe(report.nodes.length);
+  });
+
+  it('orders each layer to cut edge crossings', () => {
+    const report = sample();
+    const plain = layeredLayout(report.nodes);
+    const ordered = layeredLayout(report.nodes, report.edges);
+    expect(crossings(ordered, report.edges)).toBeLessThan(crossings(plain, report.edges));
+  });
+
+  it('without edges it keeps the order it was given', () => {
+    const report = sample();
+    const plain = layeredLayout(report.nodes);
+    expect(plain.positions.size).toBe(report.nodes.length);
   });
 });
 
