@@ -1,42 +1,11 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
+import { FlowAsList, FlowDiagram } from './flow';
 
 export const metadata: Metadata = {
   title: 'How Atlas works — Change Impact Analyzer',
   description: 'The flow from a change request to an evidence-backed report, in one diagram.',
 };
-
-/** Who produces a stage: deterministic code, an agent that interprets, or neither. */
-type Actor = 'in' | 'code' | 'agent' | 'both';
-
-const ACTOR_LABEL: Record<Actor, string> = {
-  in: 'input',
-  code: 'code',
-  agent: 'agent',
-  both: 'code + agent',
-};
-const ACTOR_STYLE: Record<Actor, string> = {
-  in: 'border-line text-faint',
-  code: 'border-verify/50 text-verify',
-  agent: 'border-review/50 text-review',
-  both: 'border-calm/50 text-calm',
-};
-
-interface Stage {
-  n: number;
-  title: string;
-  chips: string[];
-  actor: Actor;
-}
-
-/** The pipeline of spec §7.3, compressed to what fits on one screen. */
-const STAGES: readonly Stage[] = [
-  { n: 1, title: 'Change request', chips: ['ticket', 'acceptance criteria'], actor: 'in' },
-  { n: 2, title: 'Read the system', chips: ['code', 'contracts', 'traces', 'rules'], actor: 'code' },
-  { n: 3, title: 'One typed graph', chips: ['across every service'], actor: 'code' },
-  { n: 4, title: 'Traverse, then judge', chips: ['code finds reach', 'agent decides impact'], actor: 'both' },
-  { n: 5, title: 'Validated report', chips: ['findings', 'evidence', 'plan'], actor: 'code' },
-];
 
 interface Bucket {
   glyph: string;
@@ -86,55 +55,11 @@ const BUCKETS: readonly Bucket[] = [
   },
 ];
 
-interface Source {
-  name: string;
-  from: string;
-  tone: string;
-}
-
-const SOURCES: readonly Source[] = [
-  { name: 'Code', from: 'A read-only checkout of each service.', tone: 'text-ok' },
-  { name: 'Contracts', from: 'OpenAPI, event schemas, service catalogue, coverage.', tone: 'text-verify' },
-  { name: 'Traces', from: 'Distributed tracing — proves a call really happens.', tone: 'text-ok' },
-  { name: 'Rules', from: 'Rule docs and ADRs — why a change matters, not just what it touches.', tone: 'text-review' },
+const LEGEND: readonly { label: string; className: string }[] = [
+  { label: 'input', className: 'border-line text-faint' },
+  { label: 'deterministic code', className: 'border-verify/50 text-verify' },
+  { label: 'agent interpretation', className: 'border-review/50 text-review' },
 ];
-
-function StageBox({ stage, last }: { stage: Stage; last: boolean }) {
-  return (
-    <li className="relative flex min-w-0 flex-col gap-2 rounded-lg border border-line bg-panel p-3.5">
-      {/* The connector sits in the grid gap, and the stack below 900px drops it. */}
-      {!last && (
-        <span
-          aria-hidden="true"
-          className="absolute top-1/2 -right-[19px] -translate-y-1/2 text-base text-faint max-[900px]:hidden"
-        >
-          →
-        </span>
-      )}
-      <div className="flex items-baseline gap-2">
-        <span aria-hidden="true" className="font-mono text-[11px] text-faint">
-          {stage.n}
-        </span>
-        <h3 className="text-[13.5px] leading-tight font-semibold text-text">
-          <span className="sr-only">Stage {stage.n}: </span>
-          {stage.title}
-        </h3>
-      </div>
-      <ul className="flex flex-col gap-1">
-        {stage.chips.map((chip) => (
-          <li key={chip} className="text-xs leading-snug text-muted">
-            {chip}
-          </li>
-        ))}
-      </ul>
-      <span
-        className={`mt-auto w-fit rounded border px-1.5 py-0.5 font-mono text-[10px] ${ACTOR_STYLE[stage.actor]}`}
-      >
-        {ACTOR_LABEL[stage.actor]}
-      </span>
-    </li>
-  );
-}
 
 export default function HowItWorks() {
   return (
@@ -168,17 +93,32 @@ export default function HowItWorks() {
         </p>
 
         <section aria-labelledby="flow" className="mt-10">
-          <h2 id="flow" className="text-base font-semibold text-text">
-            The flow
-          </h2>
-          <ol className="mt-4 grid grid-cols-5 gap-x-8 max-[900px]:grid-cols-2 max-[900px]:gap-3 max-[560px]:grid-cols-1">
-            {STAGES.map((stage, index) => (
-              <StageBox key={stage.n} stage={stage} last={index === STAGES.length - 1} />
-            ))}
-          </ol>
-          <p className="mt-3 text-xs text-faint">
-            Code computes the graph, the traversal and the counts. An agent explains, infers and recommends. Keeping
-            them apart is what makes a run reproducible and an inference auditable.
+          <div className="flex flex-wrap items-baseline gap-x-6 gap-y-2">
+            <h2 id="flow" className="text-base font-semibold text-text">
+              The flow
+            </h2>
+            <ul className="flex flex-wrap gap-2">
+              {LEGEND.map((item) => (
+                <li
+                  key={item.label}
+                  className={`rounded border px-1.5 py-0.5 font-mono text-[10px] ${item.className}`}
+                >
+                  {item.label}
+                </li>
+              ))}
+            </ul>
+          </div>
+
+          <div className="mt-4">
+            <FlowDiagram />
+            <FlowAsList />
+          </div>
+
+          <p className="mt-3 max-w-3xl text-xs leading-relaxed text-faint">
+            Two lanes converge: the request becomes the seed, the repositories and their contracts become the graph.
+            The business rules join late, at the judging step, because they decide meaning rather than structure. Code
+            computes the graph, the traversal and the counts; an agent explains, infers and recommends — which is what
+            makes a run reproducible and an inference auditable.
           </p>
         </section>
 
@@ -186,7 +126,7 @@ export default function HowItWorks() {
           <h2 id="radius" className="text-base font-semibold text-text">
             What comes out
           </h2>
-          <p className="mt-2 text-sm text-muted">
+          <p className="mt-2 max-w-3xl text-sm text-muted">
             One ticket in the bundled demo — delegated regional submissions — reaches{' '}
             <span className="text-text">15 nodes across nine domains</span>, each with a verdict rather than a flat
             &ldquo;affected&rdquo; list. Reaching a node proves a dependency, not a regression.
@@ -213,34 +153,17 @@ export default function HowItWorks() {
           </ul>
         </section>
 
-        <section aria-labelledby="sources" className="mt-10">
-          <h2 id="sources" className="text-base font-semibold text-text">
-            Where it reads from, against a real system
-          </h2>
-          <ul className="mt-4 grid grid-cols-4 gap-3 max-[1000px]:grid-cols-2 max-[620px]:grid-cols-1">
-            {SOURCES.map((s) => (
-              <li key={s.name} className="rounded-lg border border-line bg-panel p-3.5">
-                <h3 className={`text-[13.5px] font-semibold ${s.tone}`}>{s.name}</h3>
-                <p className="mt-1.5 text-xs leading-snug text-muted">{s.from}</p>
-              </li>
-            ))}
-          </ul>
-          <p className="mt-3 text-xs text-faint">
-            Here every source is a bundled synthetic fixture. Only the first two are in the current specification; the
-            other two are how the approach would be strengthened in production.
-          </p>
-        </section>
-
         <section aria-labelledby="today" className="mt-10">
           <h2 id="today" className="text-base font-semibold text-text">
             What runs today
           </h2>
           <p className="mt-2 max-w-3xl text-sm leading-relaxed text-muted">
-            A recorded replay of a synthetic fixture, labelled as one on every screen. The analysis engine is not
-            built; what is built is the half that does not change when it is — the report contract and its validation,
-            the target system, this workspace, and the checks that keep every claim anchored to real content. The swap
-            point is one interface with four modes, and the mode is always on screen, because a replay must never pass
-            for an investigation that actually ran.
+            Every input in that diagram is a bundled synthetic fixture, and what you are looking at is a recorded
+            replay, labelled as one on every screen. The analysis engine is not built; what is built is the half that
+            does not change when it is — the report contract and its validation, the target system, this workspace,
+            and the checks that keep every claim anchored to real content. The swap point is one interface with four
+            modes, and the mode is always on screen, because a replay must never pass for an investigation that
+            actually ran.
           </p>
         </section>
 
