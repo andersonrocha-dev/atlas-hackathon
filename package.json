@@ -16,7 +16,8 @@
     "check:manifest": "tsx scripts/check-demo-manifest.ts",
     "check:evidence": "tsx scripts/check-evidence.ts",
     "check:ids": "tsx scripts/check-ids.ts",
-    "check:hygiene": "tsx scripts/check-hygiene.ts"
+    "check:hygiene": "tsx scripts/check-hygiene.ts",
+    "check:audit": "tsx scripts/check-audit.ts"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",

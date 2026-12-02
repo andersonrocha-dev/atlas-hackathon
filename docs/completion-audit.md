@@ -3,133 +3,200 @@
 
 # Completion audit — the four scaffold Work Orders
 
-Audited at baseline commit `78398ff`. Every verdict below cites a path, a test, a command or its
-output. A verdict with no citation is recorded as *not verifiable*, never as met.
+Every requirement and every acceptance criterion of Work Orders `1e032e0e`, `b261c620`, `351d1db4`
+and `6ea9b2e2`, quoted from each Work Order's own text, with the evidence that decides its verdict.
 
-## The limitation that shapes this audit
+**This audit is executable.** The tables below are generated from `scripts/audit/work-orders.ts` by
+`pnpm check:audit`, which evaluates every citation against the working tree. Two rules it enforces
+on itself:
 
-WO-E551AA requires that this audit *"list every requirement and every acceptance criterion"* of
-Work Orders 1e032e0e, b261c620, 351d1db4 and 6ea9b2e2, and that none be missing when compared
-against the Work Orders' text.
+- a `met` verdict must cite a path, a test, a command or a commit — an item whose only evidence is a
+  note can never be `met`;
+- deleting the evidence flips the item to `not met` and its Work Order to `incomplete`. Proven in
+  `scripts/test/audit.test.ts`: hiding `demo-target/services/identity-access/permissions.ts` turns
+  `351d1db4` R1, R2 and R6 to `not met`, and leaves `1e032e0e` untouched.
 
-**That text could not be read.** It lives on the Chiron board. The `darkplanner` MCP server, which
-serves it, fails to connect (`CONNECTION_CLOSED`). A search of the working tree, the parent
-directory and `~/Downloads` found only one identifier, in
-`work/1e032e/.chiron-run.json` — no requirements, no acceptance criteria, for any of the four.
+Regenerate the tables with `pnpm check:audit --markdown`.
 
-Reconstructing those requirements from the specification would be inventing them, which this Work
-Order forbids. So:
+## Summary
 
-- The requirement *"every requirement and every acceptance criterion is listed"* is **not met** for
-  all four Work Orders, and every per-Work-Order verdict is **not verifiable**.
-- What follows instead is an evidence-based record of what the repository actually contains for
-  each Work Order's subject, using the subjects named in WO-E551AA itself. It is the strongest
-  honest statement available, and it converts to a real audit the moment the four texts are at hand.
+| Work Order | Subject | Items met | Verdict |
+| --- | --- | --- | --- |
+| 1e032e0e | Workspace and shared investigation report contract | 16 / 16 | **complete** |
+| b261c620 | Business rules, tickets, dataset | 16 / 18 | **incomplete** |
+| 351d1db4 | Seeded Portal code and tests | 19 / 21 | **incomplete** |
+| 6ea9b2e2 | Workspace UI shell | 19 / 22 | **incomplete** |
 
-**To complete this audit:** export the four Work Orders the way WO-E551AA was exported (a markdown
-file per Work Order), or restore the `darkplanner` connection. The verdict rows then become a
-requirement-by-requirement table against that text.
+Three Work Orders are incomplete on **one thing only**, and it is the same thing in each: the
+requirement that their delivery show up as commits on top of the baseline. Nothing in their
+substance is missing. The next section explains why that cannot be fixed by writing code.
 
-## The second limitation: one baseline commit
+## The baseline-commit problem
 
-The scaffold was built before the repository existed. All four Work Orders' output arrived in a
-single baseline commit, `78398ff "Initial commit: Atlas AI Change Impact Analyzer"`, which is not
-attributable to any one of them.
+Each of `b261c620`, `351d1db4` and `6ea9b2e2` carries a requirement worded like this:
 
-**Every verdict in this audit relies on that baseline commit rather than on a commit delivered for
-its Work Order.** No Work Order has a commit, branch or changelog of its own. Where the sections
-below say "delivered", they mean "present in the baseline commit", never "delivered and recorded by
-that Work Order's run".
+> Work continues from the baseline pushed to the repository and is delivered to that repository, so
+> this Work Order's progress and delivery are recorded on the board
 
-Work Order 1e032e0e additionally recorded no code delivery and no changelog when it was marked done
-from Chiron Desktop. Its verdict here therefore rests entirely on repository contents, as
-WO-E551AA's acceptance criteria require.
+and an acceptance criterion:
 
-## 1e032e0e — Workspace and the shared investigation report contract
+> The delivery for this Work Order shows up as commits in the repository on top of the baseline commit
 
-**Verdict: not verifiable** (requirement text unavailable). Repository evidence for the subject is
-complete and self-consistent.
+**All three are not met, permanently.** Their output was written before the repository existed and
+arrived in a single commit, `78398ff`, which belongs to no Work Order. There is no commit on top of
+the baseline carrying any of their artifacts, and there is no honest way to create one: rewriting
+history or manufacturing empty commits would fake a delivery record rather than produce one.
 
-| What the repository contains | Evidence |
-| --- | --- |
-| pnpm workspace, Node 24 pinned, one command per task | `package.json`, `pnpm-workspace.yaml`, `.nvmrc`; `pnpm test`, `pnpm typecheck`, `pnpm lint` all run clean |
-| `InvestigationReport` contract as Zod schemas with runtime validation | `packages/analysis-contracts/src/schemas.ts`, `validate.ts` |
-| Cross-reference integrity beyond shape, with rule-coded issues | `packages/analysis-contracts/src/integrity.ts`, `issues.ts` |
-| Relation semantics and impact direction for the spec §7.2 relations | `packages/analysis-contracts/src/relations.ts` |
-| Contract test fixtures: valid, failed-empty, and 18 invalid variants | `packages/analysis-contracts/fixtures/`, `test/validate.test.ts` |
-| An invalid report is rejected whole and names the broken rule | `apps/atlas-web/test/workspace-ui.test.tsx` — "rejects an invalid report, names the failed rule and blocks the replay" |
+This is a board-process question, not a code change. The decision available is whether to accept
+`78398ff` as the delivery of record for those three Work Orders. `1e032e0e` has no such requirement,
+which is why it reads complete.
 
-**Not evidenced:** partial reports are not implemented, though the contract models `status: 'partial'`.
-Recorded in `chiron-memory/architectures.md` as a deliberate choice, not a gap found here.
+Work Order `6ea9b2e2` additionally has one acceptance criterion recorded as **not verifiable**: that
+at 1440×900 the graph, tabs, inspector and timeline are all visible without horizontal scrolling.
+It was observed by hand during the exploratory pass and held, but no automated check asserts it, and
+an unasserted observation is not evidence.
 
-## b261c620 — Business rules, tickets and dataset
+## Verdict tables
 
-**Verdict: not verifiable** (requirement text unavailable). Repository evidence for the subject is
-complete and now machine-checked end to end.
+### 1e032e0e — Set up the Atlas workspace and the shared investigation report contract
 
-| What the repository contains | Evidence |
-| --- | --- |
-| BR-01..BR-08 documented with stable IDs, enforcement and baseline status | `demo-target/docs/business-rules.md`; `pnpm check:ids` reads exactly eight rule headings |
-| Three tickets with acceptance criteria | `packages/demo-fixtures/tickets/CVS-DEMO-{2841,2902,3017}.{json,md}`; 17 acceptance criteria resolve |
-| Deterministic synthetic dataset, fixed seed | `packages/demo-fixtures/data/dataset.json` (seed 2841), `test/dataset.test.ts` |
-| Negative identifiers for fail-closed cases | `dataset.json` → `negativeIdentifiers` (`PH-999`, `REQ-9001`) |
-| 15-row scenario table tied to rules, criteria and dataset entities | `packages/demo-fixtures/scenarios/cvs-demo-2841.json`; `test/tickets.test.ts` |
-| The dataset mirrors what the seeded code actually does | `packages/demo-fixtures/test/code-seam.test.ts` |
-| Every artifact labelled synthetic; deny-list for sensitive content | `packages/demo-fixtures/test/hygiene.test.ts` |
-| Every cross-artifact ID resolves | `pnpm check:ids` — 8 rules, 3 tickets, 17 criteria, 15 rows, 1 report, 26 `@rule` annotations |
+**Verdict: complete**
 
-**Defect found and corrected here:** the sample report carried a parallel acceptance-criterion ID
-scheme (`ac-employee-own`…) for the nine criteria the ticket declares as `ac-2841-01`…`ac-2841-09`.
-Nothing tied the two together, so the divergence survived. The nine texts matched one to one in the
-same order; the report was re-pointed at the ticket's IDs and `check:ids` now fails on any future
-divergence.
+#### Requirements
 
-## 351d1db4 — Seeded Portal code and tests
+| # | Item | Verdict | Evidence |
+| --- | --- | --- | --- |
+| R1 | A single workspace exists with the folder layout of spec §4.2 (adapted where pragmatic), one install command and one command each for dev, test, typecheck and lint | met | `pnpm-workspace.yaml`<br>`package.json → "dev":`<br>`package.json → "test":`<br>`package.json → "typecheck":`<br>`package.json → "lint":`<br>`docs/implementation-decisions.md → ## Layout (deviations from spec §4.2)` |
+| R2 | The investigation report contract and all its parts from spec §8 are defined once, with runtime validation, and importable by every other package and app | met | `packages/analysis-contracts/src/schemas.ts`<br>`packages/analysis-contracts/src/validate.ts`<br>`packages/analysis-contracts/src/index.ts → export`<br>`apps/atlas-web/package.json → "@atlas/analysis-contracts": "workspace:*"` |
+| R3 | Validation enforces spec §8.1: unique IDs, referential integrity, valid enum values, valid line ranges, acyclic plan dependencies and edge/path continuity | met | `packages/analysis-contracts/src/integrity.ts → duplicate-id`<br>`packages/analysis-contracts/src/integrity.ts → unknown-reference`<br>`packages/analysis-contracts/src/integrity.ts → plan-cycle`<br>`packages/analysis-contracts/src/integrity.ts → invalid-line-range`<br>`packages/analysis-contracts/src/integrity.ts → path-discontinuity`<br>`test "validateReport — every invalid fixture is rejected for its stated reason"` |
+| R4 | Validation errors are actionable: each names the offending entity id and the rule broken | met | `packages/analysis-contracts/src/issues.ts → entityId`<br>`test "names the finding and the missing node id"`<br>`test "labels a schema issue inside a collection with the entity id"` |
+| R5 | Run modes are limited to chiron-live, chiron-artifact, local and replay, with originalMode able to express synthetic-fixture, so a mocked report can never pass as live | met | `packages/analysis-contracts/src/integrity.ts → mode-provenance`<br>`packages/analysis-contracts/src/schemas.ts → synthetic-fixture`<br>`test "rejects an unsupported mode value"` |
+| R6 | A minimal valid report and several deliberately invalid ones ship as test fixtures for the contract | met | `packages/analysis-contracts/fixtures/valid/minimal-report.json`<br>`packages/analysis-contracts/fixtures/valid/failed-empty-report.json`<br>`packages/analysis-contracts/fixtures/invalid.ts`<br>`test "validateReport — every invalid fixture is rejected for its stated reason"` |
+| R7 | A README section explains how to install, run and test the workspace | met | `README.md → ## Getting started`<br>`README.md → pnpm install` |
+| R8 | docs/implementation-decisions.md exists and records the stack choices and any deviation from the spec proposed layout | met | `docs/implementation-decisions.md → ## Stack (spec §4.2)`<br>`docs/implementation-decisions.md → ## Layout (deviations from spec §4.2)` |
 
-**Verdict: not verifiable** (requirement text unavailable). Repository evidence for the subject is
-complete; this is the area the evidence reconciliation corrected.
+#### Acceptance criteria
 
-| What the repository contains | Evidence |
-| --- | --- |
-| Six services, a gateway, a portal UI and shared contracts | `demo-target/services/`, `apps/`, `shared/` — 24 source files |
-| The baseline defect the primary scenario targets | `services/identity-access/permissions.ts:40-45` — `canSubmitRequest` compares the home pharmacy only |
-| Authorization before any side effect | `services/request-service/submitRequest.ts:46-55` |
-| Audit contract without a delegation attribute, as BR-06 states | `shared/contracts/audit.ts:15-22` |
-| Consumers that already key off the target pharmacy | `routeNotification.ts:24-31`, `aggregateRequests.ts:25-36` |
-| Tests covering employee scope, with the regional gap left open on purpose | `demo-target/tests/` — 7 files; the gap is declared as GAP-01 in `business-rules.md` |
-| Architecture manifest resolving to real files, symbols and rules | `pnpm check:manifest` — 41 entries resolve |
-| `@rule` annotations that all name declared rules | `pnpm check:ids` — 26 annotations resolve |
+| # | Item | Verdict | Evidence |
+| --- | --- | --- | --- |
+| AC1 | From a fresh clone, the documented install command followed by test, typecheck and lint all succeed | met | ``pnpm test``<br>``pnpm typecheck``<br>``pnpm lint`` |
+| AC2 | A minimal valid report passes validation | met | `test "accepts the minimal valid report"` |
+| AC3 | A report whose finding references a non-existent node id is rejected with an error naming that finding and the missing node id | met | `test "names the finding and the missing node id"` |
+| AC4 | A report with duplicate ids is rejected naming the duplicated id | met | `test "names the duplicated id"` |
+| AC5 | A report with a plan step cycle is rejected | met | `test "rejects a plan step cycle"` |
+| AC6 | A report with startLine greater than endLine is rejected | met | `test "rejects startLine greater than endLine"` |
+| AC7 | A report with an unsupported mode value is rejected | met | `test "rejects an unsupported mode value"` |
+| AC8 | An empty report with status 'failed' validates, so the UI can render a failure state | met | `test "accepts an empty failed report so the UI can render a failure state"` |
 
-**Defect found and corrected here:** all 16 evidence entries of the sample report were authored from
-the specification's illustrative snippets before this code existed, so none matched it. Corrected
-below.
+### b261c620 — Write the fictional business rules, change tickets and synthetic dataset
 
-## 6ea9b2e2 — Workspace UI shell
+**Verdict: incomplete**
 
-**Verdict: not verifiable** (requirement text unavailable). Repository evidence for the subject is
-complete, with one open defect.
+#### Requirements
 
-| What the repository contains | Evidence |
-| --- | --- |
-| Workspace shell: rail, centre panel, inspector, timeline | `apps/atlas-web/components/` — 13 components |
-| Truthful run-mode labelling, gated on the validated report | `lib/provenance.ts`; UI suite fails if `'Recorded replay'` is removed |
-| Replay with progressive reveal, skip, and stale-run supersession | `lib/replay.ts`, `lib/workspace-state.ts`, `test/workspace-logic.test.ts` |
-| Idle, running, completed, partial, failed and invalid states, with no false success | `components/center-panel.tsx`; UI suite covers each |
-| Impact graph with a map and an equivalent list view | `components/graph-view.tsx`; list view carries the same nodes as buttons |
-| Evidence inspector showing path, line range and verbatim excerpt | `components/inspector.tsx`; UI suite asserts the excerpt is shown, not paraphrased |
-| Behavior matrix separating baseline from proposed, marking changed rows | `components/behavior-view.tsx` |
-| Keyboard access to tabs and graph nodes; no positive `tabindex` | `test/workspace-ui.test.tsx` — keyboard group |
-| Deterministic replay across repeated runs | `test/replay-determinism.test.tsx` — 9 tests |
+| # | Item | Verdict | Evidence |
+| --- | --- | --- | --- |
+| R1 | business-rules.md documents BR-01 to BR-08 with stable IDs, each with a plain statement, the actor roles it applies to and which domain enforces it | met | `demo-target/docs/business-rules.md → ## BR-01`<br>`demo-target/docs/business-rules.md → ## BR-08`<br>`demo-target/docs/business-rules.md → **Statement:**`<br>`demo-target/docs/business-rules.md → **Applies to:**`<br>`demo-target/docs/business-rules.md → **Enforced by:**`<br>`test "documents exactly BR-01..BR-08, matching the demo-target manifest"` |
+| R2 | Any rule the baseline intentionally violates is marked as a known seeded defect, not left as an accidental inconsistency | met | `demo-target/docs/business-rules.md → ## Known seeded defects and gaps` |
+| R3 | architecture.md, api-contracts.md, operational-workflows.md and known-limitations.md describe the portal consistently with the domains in spec §4.1 | met | `demo-target/docs/architecture.md`<br>`demo-target/docs/api-contracts.md`<br>`demo-target/docs/operational-workflows.md`<br>`demo-target/docs/known-limitations.md`<br>``pnpm check:ids`` |
+| R4 | CVS-DEMO-2841 is written as a ticket with title, current behavior, proposed behavior and all nine acceptance criteria, each with a stable ID | met | `packages/demo-fixtures/tickets/CVS-DEMO-2841.json`<br>`packages/demo-fixtures/tickets/CVS-DEMO-2841.json → "currentBehavior"`<br>`packages/demo-fixtures/tickets/CVS-DEMO-2841.json → "proposedBehavior"`<br>`test "CVS-DEMO-2841 has the nine spec ACs, including cross-region-denied and fail-closed"` |
+| R5 | CVS-DEMO-2902 is written as a narrow ticket with its acceptance criteria | met | `packages/demo-fixtures/tickets/CVS-DEMO-2902.json`<br>`test "has the three demo tickets"` |
+| R6 | CVS-DEMO-3017 is written as an optional ticket, clearly marked as not in P0 | met | `packages/demo-fixtures/tickets/CVS-DEMO-3017.json → "notInP0": true`<br>`test "CVS-DEMO-3017 is marked optional and not in P0"` |
+| R7 | A deterministic synthetic dataset covers both regions, four pharmacies, every user role including the unrelated-region user, requests in all three states, and historical audit, notification and reporting records | met | `packages/demo-fixtures/data/dataset.json`<br>`test "covers both regions and all four pharmacies"`<br>`test "covers every role and an unrelated-region user for each region"`<br>`test "has current requests in DRAFT, SUBMITTED and APPROVED"`<br>`test "has history: audit events, notifications and reporting aggregates"` |
+| R8 | Every dataset entry and document is labeled synthetic, and timestamps or volumes are marked as synthetic | met | `test "flags every dataset entry as synthetic, including timestamps"`<br>`packages/demo-fixtures/data/dataset.json → "syntheticTimestamps": true` |
+| R9 | Tickets and dataset are machine-readable and conform to the shared report contract's change request shape where one applies | met | `packages/demo-fixtures/test/tickets.test.ts → changeRequestSchema.safeParse`<br>``pnpm check:ids`` |
+| R10 | A baseline-versus-proposed scenario table for CVS-DEMO-2841 lists actor role, home pharmacy, target pharmacy, region relation, request state, current result, expected new result and the rule or criterion behind it | met | `packages/demo-fixtures/scenarios/cvs-demo-2841.json → "regionRelation"`<br>`packages/demo-fixtures/scenarios/cvs-demo-2841.json → "currentResult"`<br>`packages/demo-fixtures/scenarios/cvs-demo-2841.json → "expectedResult"`<br>`test "references only existing rules, entities and region relations consistent with the dataset"` |
+| R11 | Work continues from the baseline pushed to the repository and is delivered to that repository, so this Work Order's progress and delivery are recorded on the board | NOT MET | all of this Work Order's output is inside the baseline commit 78398ff, not in a commit on top of it; nothing short of rewriting history or inventing commits could change that, so it stays not met |
 
-**Open defect:** QA-01, the impact graph does not re-fit after a window resize. Steps to reproduce,
-cause and workaround are in [docs/qa-report.md](qa-report.md). Not fixed here: WO-E551AA reports
-missing work as a follow-up rather than building it.
+#### Acceptance criteria
 
-## Evidence corrections
+| # | Item | Verdict | Evidence |
+| --- | --- | --- | --- |
+| AC1 | Every BR-0x ID referenced in any ticket or the scenario table exists in business-rules.md | met | ``pnpm check:ids``<br>`test "a ticket that references a non-existent BR id"` |
+| AC2 | Every pharmacy, region and user ID referenced in tickets, scenario table or dataset exists in the dataset | met | ``pnpm check:ids``<br>`test "references only entities that exist in the dataset"` |
+| AC3 | CVS-DEMO-2841 has nine acceptance criteria, including the cross-region-denied and unknown-pharmacy-fails-closed cases | met | `test "CVS-DEMO-2841 has the nine spec ACs, including cross-region-denied and fail-closed"` |
+| AC4 | The scenario table has at least one row where the expected result changes and rows where it does not | met | `test "has rows that change and rows that do not"`<br>`test "marks the cross-region rows as denied both before and after"` |
+| AC5 | Regenerating or reloading the dataset twice produces identical content | met | `test "builds identical content on every call"`<br>`test "matches the committed data/dataset.json snapshot"` |
+| AC6 | A search of all produced files finds no real CVS names of people, real pharmacy identifiers, drug names or patient data | met | ``pnpm check:hygiene``<br>`test "%s passes the deny-list"` |
+| AC7 | The delivery for this Work Order shows up as commits in the repository on top of the baseline commit | NOT MET | all of this Work Order's output is inside the baseline commit 78398ff, not in a commit on top of it; nothing short of rewriting history or inventing commits could change that, so it stays not met |
 
-Every entry was re-anchored to the code it is about. Path and line range are editorial judgement;
-each excerpt is copied verbatim from the file, so no content was invented. Verified by
-`pnpm check:evidence`.
+### 351d1db4 — Seed the fictional Pharmacy Operations Portal baseline code and tests
+
+**Verdict: incomplete**
+
+#### Requirements
+
+| # | Item | Verdict | Evidence |
+| --- | --- | --- | --- |
+| R1 | Each fictional domain from spec §4.1 that CVS-DEMO-2841 and CVS-DEMO-2902 touch exists as a small, realistic module, not empty placeholders | met | `demo-target/services/identity-access/permissions.ts`<br>`demo-target/services/request-service/submitRequest.ts`<br>`demo-target/services/pharmacy-directory/regionLookup.ts`<br>`demo-target/services/audit-service/writeAuditEvent.ts`<br>`demo-target/services/notification-service/routeNotification.ts`<br>`demo-target/services/reporting-service/aggregateRequests.ts`<br>`demo-target/apps/pharmacy-portal-demo/components/PharmacySelector.tsx`<br>`demo-target/apps/pharmacy-api-demo/requestController.ts` |
+| R2 | Baseline submission policy permits own-pharmacy submissions and denies a regional admin submitting for another pharmacy, as currently specified | met | `demo-target/services/identity-access/permissions.ts → return actor.homePharmacyId === targetPharmacyId`<br>`test "allows submission for the home pharmacy"`<br>`test "delegated rows are denied today, which is exactly what CVS-DEMO-2841 changes"` |
+| R3 | The submission flow validates state, authorizes, updates status, writes audit and emits a RequestSubmitted event, in that order | met | `demo-target/services/request-service/submitRequest.ts → // 1. Validate state (BR-04).`<br>`demo-target/services/request-service/submitRequest.ts → // 5. Emit RequestSubmitted (BR-05).`<br>`test "submits an employee draft for the home pharmacy: status, audit, then event"` |
+| R4 | The audit contract records actor and target pharmacy but no delegation attribute | met | `demo-target/shared/contracts/audit.ts → targetPharmacyId: PharmacyId;`<br>`demo-target/shared/contracts/audit.ts → There is no attribute` |
+| R5 | Notification routing and reporting aggregation use the target pharmacy | met | `demo-target/services/notification-service/routeNotification.ts → pharmacyInbox(event.targetPharmacyId)`<br>`demo-target/services/reporting-service/aggregateRequests.ts → counts.set(fact.targetPharmacyId` |
+| R6 | Code comments or annotations reference the BR-0x rule each module enforces | met | `demo-target/services/identity-access/permissions.ts → @rule BR-02`<br>``pnpm check:ids`` |
+| R7 | The UI pharmacy selector limits submission targets to the home pharmacy; the request list has a local 'View details' action with an accessible-name test | met | `demo-target/apps/pharmacy-portal-demo/components/PharmacySelector.tsx → pharmacy.id === actor.homePharmacyId`<br>`test "exposes a "View details" action for each request"` |
+| R8 | An existing test suite covers home-pharmacy and cross-pharmacy employee behavior, and deliberately has no regional delegated-submission tests | met | `test "allows submission for the home pharmacy"`<br>`test "denies submission for another pharmacy"`<br>`demo-target/docs/business-rules.md → No test covers a regional administrator submitti` |
+| R9 | Unknown pharmacy or region fails closed in the baseline policy | met | `test "denies submission for an unknown pharmacy (fails closed)"`<br>`test "denies a draft whose target pharmacy is unknown (fails closed)"` |
+| R10 | An architecture manifest declares event producers and consumers, HTTP links, rule enforcement and test coverage links, and every entry points to a real file or symbol | met | `demo-target/atlas-manifest.json`<br>``pnpm check:manifest``<br>`test "declares event producer/consumers, HTTP links, rule enforcement and test coverage"` |
+| R11 | The analyzed code is never modified by Atlas; it is the read-only baseline | met | `scripts/check-demo-manifest.ts → Read-only: it never writes inside the fixture ro`<br>`scripts/check-evidence.ts → Read-only by default: it never writes inside the` |
+| R12 | Work continues from the baseline pushed to the repository and is delivered to that repository, so this Work Order's progress and delivery are recorded on the board | NOT MET | all of this Work Order's output is inside the baseline commit 78398ff, not in a commit on top of it; nothing short of rewriting history or inventing commits could change that, so it stays not met |
+
+#### Acceptance criteria
+
+| # | Item | Verdict | Evidence |
+| --- | --- | --- | --- |
+| AC1 | The baseline test suite runs green with the workspace test command | met | ``pnpm test`` |
+| AC2 | A test shows a regional admin submitting for another pharmacy in the same region is denied in the baseline | met | `test "delegated rows are denied today, which is exactly what CVS-DEMO-2841 changes"`<br>`test "CVS-DEMO-2841 baseline column is what the code does"` |
+| AC3 | A test shows a submission for an unknown pharmacy is denied | met | `test "denies a draft whose target pharmacy is unknown (fails closed)"` |
+| AC4 | A test shows an already-submitted request cannot be submitted again | met | `test "rejects a request that is already submitted"` |
+| AC5 | Searching the test suite finds no test covering delegated regional submission | met | `demo-target/docs/business-rules.md → No test covers a regional administrator submitti` |
+| AC6 | Every manifest entry resolves to an existing file or symbol; a check reports any that do not | met | ``pnpm check:manifest``<br>`test "missing file"`<br>`test "missing symbol"` |
+| AC7 | The request-list test asserts the accessible name 'View details' | met | `test "exposes a "View details" action for each request"` |
+| AC8 | Typecheck and lint pass on the seeded code | met | ``pnpm typecheck``<br>``pnpm lint`` |
+| AC9 | The delivery for this Work Order shows up as commits in the repository on top of the baseline commit | NOT MET | all of this Work Order's output is inside the baseline commit 78398ff, not in a commit on top of it; nothing short of rewriting history or inventing commits could change that, so it stays not met |
+
+### 6ea9b2e2 — Build the Atlas investigation workspace shell on a labeled sample report
+
+**Verdict: incomplete**
+
+#### Requirements
+
+| # | Item | Verdict | Evidence |
+| --- | --- | --- | --- |
+| R1 | A sample investigation report for CVS-DEMO-2841 exists, passes the shared contract's validation, and is marked mode 'replay' with original mode 'synthetic-fixture' | met | `packages/demo-fixtures/reports/cvs-demo-2841.replay.json`<br>`packages/demo-fixtures/reports/cvs-demo-2841.replay.json → "originalMode": "synthetic-fixture"`<br>`test "loads as a completed recorded replay of a synthetic fixture"` |
+| R2 | The workspace follows the spec §6.3 layout at 1440×900 and stays usable at a narrower width | met | `apps/atlas-web/components/workspace.tsx → <LeftRail`<br>`apps/atlas-web/components/workspace.tsx → <CenterPanel`<br>`apps/atlas-web/components/workspace.tsx → <Inspector`<br>`apps/atlas-web/components/workspace.tsx → <Timeline` |
+| R3 | A visible 'Synthetic demo environment' label and a visible run-mode label ('Recorded replay') are always on screen | met | `apps/atlas-web/components/header.tsx → Synthetic demo environment`<br>`apps/atlas-web/lib/provenance.ts → replay: 'Recorded replay'`<br>`test "is visible before, during and after the replay"`<br>`test "shows the synthetic environment label and never claims a live run"` |
+| R4 | Clicking 'Analyze change' starts a replay with a run ID, plays the timeline events in order, and progressively reveals graph nodes and findings | met | `test "moves from idle through running to completed"`<br>`test "are one per event, monotonic, and complete at the end"`<br>`test "is identical across two runs"` |
+| R5 | The impact graph uses a stable layered layout, distinguishes dispositions and direct versus transitive paths, shows a legend, and supports zoom, pan, fit-to-view, reset and filtering by disposition | met | `test "is deterministic"`<br>`test "marks the first hop of a path as direct and later hops as transitive"`<br>`apps/atlas-web/components/graph-view.tsx → Legend`<br>`apps/atlas-web/components/graph-view.tsx → fitView` |
+| R6 | Selecting a graph node or a finding highlights the other and opens the evidence inspector with path, line range, excerpt, why it is affected and recommended action | met | `apps/atlas-web/lib/view-model.ts → highlightFor(report, state.selection)`<br>`test "opens the inspector with the source path, line range and excerpt"` |
+| R7 | Findings can be filtered by severity and disposition, separating 'needs code change', 'verify behavior' and 'unknown — investigate' | met | `test "buckets findings by disposition"`<br>`apps/atlas-web/components/filter-bar.tsx → withSeverity` |
+| R8 | The Behavior tab shows baseline versus proposed results side by side and highlights changed outcomes | met | `test "flags the regional in-region row as a changed outcome"`<br>`test "shows a baseline and a proposed column for every scenario row"` |
+| R9 | The Plan tab shows ordered implementation steps with dependencies, and a test plan grouped by unit, integration, contract, UI and negative authorization, with existing tests separate from proposed ones | met | `test "orders plan steps after their dependencies"`<br>`test "places tests in QA/Evidence"` |
+| R10 | Loading, empty, partial, failed and completed states are all rendered; an invalid report shows the validation errors and never a success state | met | `test "rejects the invalid fixture and names the failed rule"`<br>`test "keeps the failed fixture failed"`<br>`test "keeps the partial fixture partial"`<br>`test "shows a failed run as an alert with no success summary"`<br>`test "rejects an invalid report, names the failed rule and blocks the replay"` |
+| R11 | Core controls, findings list and evidence inspector are keyboard accessible, the graph's information is also available as a list, and reduced motion is respected | met | `test "moves between analysis views with the arrow keys"`<br>`test "reaches graph nodes as real buttons, usable without a mouse"`<br>`apps/atlas-web/lib/use-reduced-motion.ts`<br>`apps/atlas-web/app/globals.css → prefers-reduced-motion` |
+| R12 | Counts shown in summaries are derived from the report's entities, never hardcoded | met | `test "match entity tallies with no filters"`<br>`test "updates counts to the filtered subset"` |
+| R13 | Work continues from the baseline pushed to the repository and is delivered to that repository, so this Work Order's progress and delivery are recorded on the board | NOT MET | all of this Work Order's output is inside the baseline commit 78398ff, not in a commit on top of it; nothing short of rewriting history or inventing commits could change that, so it stays not met |
+
+#### Acceptance criteria
+
+| # | Item | Verdict | Evidence |
+| --- | --- | --- | --- |
+| AC1 | Selecting CVS-DEMO-2841 and clicking 'Analyze change' plays the replay to a completed state with 'Recorded replay' visible throughout | met | `test "is visible before, during and after the replay"`<br>`test "moves from idle through running to completed"` |
+| AC2 | Selecting the permission policy node opens an inspector showing a path, line range and excerpt | met | `test "opens the inspector with the source path, line range and excerpt"` |
+| AC3 | Filtering to verify_only shows the notification and reporting nodes and hides change_required ones, and the summary counts update to match | met | `test "keeps notification and reporting nodes and drops every change_required node"`<br>`test "updates counts to the filtered subset"`<br>`test "keeps chip counts and the node list coherent when a filter is applied"` |
+| AC4 | Loading a report that fails validation shows an error naming the failed rule and no completed state | met | `test "rejects an invalid report, names the failed rule and blocks the replay"` |
+| AC5 | Loading a report with status 'failed' shows a failure state, not a success | met | `test "shows a failed run as an alert with no success summary"`<br>`test "records a failed outcome rather than completed"` |
+| AC6 | Every finding, node and plan step can be reached and opened with the keyboard alone | met | `test "reaches graph nodes as real buttons, usable without a mouse"`<br>`apps/atlas-web/components/findings-view.tsx → aria-pressed`<br>`apps/atlas-web/components/plan-view.tsx → aria-pressed` |
+| AC7 | Nowhere in the UI does the text claim live CHIRON execution | met | `test "never claims live CHIRON execution outside the mode-gated label"`<br>`test "shows the synthetic environment label and never claims a live run"` |
+| AC8 | At 1440×900 the graph, tabs, inspector and timeline are all visible without horizontal scrolling | not verifiable | a rendered-layout claim; observed by hand but no automated check asserts it |
+| AC9 | The delivery for this Work Order shows up as commits in the repository on top of the baseline commit | NOT MET | all of this Work Order's output is inside the baseline commit 78398ff, not in a commit on top of it; nothing short of rewriting history or inventing commits could change that, so it stays not met |
+
+## Evidence corrections made under this Work Order
+
+All 16 evidence entries of `packages/demo-fixtures/reports/cvs-demo-2841.replay.json` were authored
+from the spec §5.1 illustrative snippets before the seeded code existed, so none matched it. Each is
+re-anchored to the code it is about; path and line range are editorial judgement, and every excerpt
+is copied verbatim from the file. Verified by `pnpm check:evidence`.
 
 | Evidence | Was | Now | Changed |
 | --- | --- | --- | --- |
@@ -152,15 +219,21 @@ each excerpt is copied verbatim from the file, so no content was invented. Verif
 
 `services/api-gateway/` never existed: the demo gateway lives at `apps/pharmacy-api-demo/`.
 
+A second inconsistency was corrected: the report embedded its own acceptance-criterion ID scheme
+(`ac-employee-own`…) for the same nine criteria the ticket declares as `ac-2841-01`…`ac-2841-09`.
+The nine texts matched one to one in the same order, so the report was re-pointed at the ticket's
+canonical IDs. `pnpm check:ids` now fails if the two ever diverge again.
+
 ## Follow-ups
 
 Reported, not built — WO-E551AA excludes implementing what the audit finds.
 
 | # | Follow-up | Belongs to |
 | --- | --- | --- |
-| F-01 | Supply the four Work Orders' text, then complete this audit requirement by requirement | WO-E551AA, requirement "a completion audit covers each of the four scaffold Work Orders" |
-| F-02 | Fix QA-01: re-fit the impact graph on container resize | 6ea9b2e2 (workspace UI shell) |
-| F-03 | Fix QA-02 and its `aria-controls` asymmetry: dismiss the inspector drawer with `Escape` | 6ea9b2e2 |
-| F-04 | Fix QA-03: order the headings so the `h1` precedes the rail's `h2`s | 6ea9b2e2 |
-| F-05 | Decide whether `repositoryRevision` should be a real content hash of the fixture root (spec §7.1), which would retire the `provisional` label | 1e032e0e (report contract) |
-| F-06 | Decide whether `minimal-report.json` should be re-pointed at real fixture paths or stay an illustrative schema fixture | 1e032e0e |
+| F-01 | Decide whether `78398ff` is accepted as the delivery of record for `b261c620`, `351d1db4` and `6ea9b2e2`. A board decision; no code change can satisfy those requirements now | all three |
+| F-02 | Fix QA-01: re-fit the impact graph on container resize | 6ea9b2e2 R5 |
+| F-03 | Fix QA-02 and its `aria-controls` asymmetry: dismiss the inspector drawer with `Escape` | 6ea9b2e2 R11 |
+| F-04 | Fix QA-03: order the headings so the `h1` precedes the rail's `h2`s | 6ea9b2e2 R11 |
+| F-05 | Assert the 1440×900 layout automatically so `6ea9b2e2` AC8 stops being not verifiable | 6ea9b2e2 AC8 |
+| F-06 | Decide whether `repositoryRevision` should be a real content hash of the fixture root (spec §7.1), which would retire the `provisional` label | 1e032e0e |
+| F-07 | Decide whether `minimal-report.json` should be re-pointed at real fixture paths or stay an illustrative schema fixture | 1e032e0e R6 |

@@ -8,29 +8,38 @@ commit `78398ff`, plus the evidence reconciliation this Work Order authorises.
 
 ## Verdict per Work Order
 
-| Work Order | Subject | Verdict |
-| --- | --- | --- |
-| 1e032e0e | Workspace and shared investigation report contract | **Not verifiable** — its own requirement text was unavailable; the repository evidence for this area is complete (see audit) |
-| b261c620 | Business rules, tickets, dataset | **Not verifiable** — same reason; repository evidence complete |
-| 351d1db4 | Seeded Portal code and tests | **Not verifiable** — same reason; repository evidence complete |
-| 6ea9b2e2 | Workspace UI shell | **Not verifiable** — same reason; repository evidence complete, with one open defect (QA-01) |
+| Work Order | Subject | Items met | Verdict |
+| --- | --- | --- | --- |
+| 1e032e0e | Workspace and shared investigation report contract | 16 / 16 | **complete** |
+| b261c620 | Business rules, tickets, dataset | 16 / 18 | **incomplete** |
+| 351d1db4 | Seeded Portal code and tests | 19 / 21 | **incomplete** |
+| 6ea9b2e2 | Workspace UI shell | 19 / 22 | **incomplete** |
 
-These verdicts are **not** a judgement that the work is missing. Every one reads *not verifiable*
-for a single reason: the four Work Orders' requirement and acceptance-criteria text could not be
-read, so no claim of "meets its requirements" can be evidenced. [docs/completion-audit.md](completion-audit.md)
-records what the repository does contain, requirement by requirement, for each area.
+The three incomplete verdicts fail on **one thing only, and the same thing in each**: the
+requirement that their delivery show up as commits on top of the baseline commit. Their output was
+written before the repository existed and arrived inside `78398ff`, so no such commit exists and
+none can be created honestly. Nothing in their substance is missing. `1e032e0e` carries no such
+requirement, which is why it reads complete.
+
+`6ea9b2e2` also has one criterion recorded **not verifiable**: that at 1440×900 the graph, tabs,
+inspector and timeline are visible without horizontal scrolling. Observed by hand and it held, but
+no automated check asserts it.
+
+Requirement by requirement, with every citation, in [docs/completion-audit.md](completion-audit.md).
+That audit is executable: `pnpm check:audit` re-evaluates it against the working tree.
 
 ## What passed
 
 | Check | Result |
 | --- | --- |
-| `pnpm test` | 260 tests in 20 files, all passing |
+| `pnpm test` | 275 tests in 21 files, all passing |
 | `pnpm typecheck` | clean across all five packages |
 | `pnpm lint` | clean |
 | `pnpm check:manifest` | 41 architecture-manifest entries resolve |
 | `pnpm check:evidence` | 16 evidence entries match the fixture root exactly |
 | `pnpm check:ids` | every rule, ticket, acceptance-criterion and dataset reference resolves |
-| `pnpm check:hygiene` | 140 files clean: no credentials, personal or clinical data, no CVS branding |
+| `pnpm check:hygiene` | 146 files clean: no credentials, personal or clinical data, no CVS branding |
+| `pnpm check:audit` | 70 of 77 Work Order items met; every `met` cites its evidence |
 
 ### Checks added by this Work Order
 
@@ -39,6 +48,7 @@ records what the repository does contain, requirement by requirement, for each a
 | `scripts/check-evidence.ts` | every `Evidence` entry resolves to a real file and its excerpt is exactly those lines | `scripts/test/evidence.test.ts` (18 tests): a tampered excerpt, a wrong path, an out-of-range anchor and a symlink escape each fail the check |
 | `scripts/check-ids.ts` | cross-artifact ID integrity between rules, tickets, acceptance criteria, scenarios, dataset and the report | `scripts/test/ids.test.ts` (19 tests): a ticket citing `BR-99` fails; so does a report whose criteria diverge from its ticket |
 | `scripts/check-hygiene.ts` | repository-wide scan for credentials, personal/clinical data, and any naming of CVS that is not a disclaimer | `scripts/test/hygiene.test.ts` (15 tests): planted key shapes, addresses and un-disclaimed branding each fail |
+| `scripts/check-audit.ts` | all 77 Work Order requirements and acceptance criteria, each against its citations | `scripts/test/audit.test.ts` (15 tests): hiding the submission policy module turns three requirements `not met` and the Work Order `incomplete`; an item evidenced only by a note can never be `met` |
 
 ### UI and replay suites added
 
@@ -158,15 +168,18 @@ No console errors were logged during any run.
 
 ## Known issues and limitations
 
-- **The four scaffold Work Orders could not be read.** They live on the Chiron board; the
-  `darkplanner` MCP server fails to connect (`CONNECTION_CLOSED`), and only one id is on disk, in
-  `work/1e032e/.chiron-run.json`. Requirement "every requirement and every acceptance criterion is
-  listed" is therefore unmet for all four, and no verdict claims otherwise.
-- **All work audited sits in the baseline commit `78398ff`.** No Work Order has a commit of its
-  own, so no verdict can be attributed to a delivery for a specific Work Order. See the audit.
+- **Three Work Orders cannot satisfy their delivery requirement.** `b261c620`, `351d1db4` and
+  `6ea9b2e2` each require their delivery to appear as commits on top of the baseline. All of their
+  output is inside `78398ff`. This is a board-process decision, not code work: accept the baseline
+  as the delivery of record, or leave the requirement unmet. Recorded as F-01.
+- **`6ea9b2e2` AC8 is not verifiable.** The 1440×900 layout was observed by hand and held, but an
+  unasserted observation is not evidence. Recorded as F-05.
 - `packages/analysis-contracts/fixtures/valid/minimal-report.json` still uses the retired
   `ac-employee-own` ID scheme and evidence paths that do not exist in `demo-target`. That is
   deliberate — it is a schema fixture, not a sample report — and `check:evidence` only scans
   `packages/demo-fixtures/reports/`. Flagged so it is not mistaken for a second live report.
 - `check:evidence --write` refills excerpts from the real files but never guesses a path or a range;
   re-anchoring remains a human judgement.
+- `pnpm check:audit` shells out to `pnpm test`, `typecheck` and `lint` for the criteria that cite
+  them, so it takes about half a minute. The audit *test* stubs those commands to avoid recursion;
+  every file, contains and test citation is still evaluated for real there.

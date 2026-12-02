@@ -17,3 +17,7 @@ What: Ids must be unique across the whole report (all collections together), not
 ## Three validation rules were added beyond the letter of spec §8.1: a confirmed finding mus…
 
 What: Three validation rules were added beyond the letter of spec §8.1: a confirmed finding must cite evidence, event sequence numbers can't repeat within a run, and evidence paths must be relative and normalized · Why: reinforce the evidence-first principle and the §10.3 security guidance · Where: packages/analysis-contracts/src/integrity.ts (`confirmed-without-evidence`, `duplicate-event-sequence`, `invalid-evidence-path`). <!-- id: 2026-12-02T01:36:32.996Z-3 -->
+
+## Three scaffold Work Orders stay `incomplete` on their delivery requirement, by design
+
+What: `b261c620`, `351d1db4` and `6ea9b2e2` each require their delivery to appear as commits on top of the baseline, and all of their output is inside the baseline commit `78398ff`; the audit records them `not met` permanently rather than rewriting history or manufacturing commits to satisfy them · Why: a faked delivery record is worse than an honest gap, and the fix is a board decision (accept `78398ff` as the delivery of record), not code · Where: scripts/audit/work-orders.ts (`BASELINE_DELIVERY`), docs/completion-audit.md follow-up F-01 · Learned: `1e032e0e` carries no such requirement, which is the only reason it reads `complete` — the three others are substantively finished.

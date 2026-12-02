@@ -32,6 +32,7 @@ pnpm check:manifest  # verify demo-target/atlas-manifest.json resolves to real f
 pnpm check:evidence  # verify every report evidence excerpt matches the seeded code (--write refills excerpts)
 pnpm check:ids       # verify rule, ticket, acceptance-criterion and dataset references all resolve
 pnpm check:hygiene   # scan the repository for credentials, personal/clinical data and undisclaimed branding
+pnpm check:audit     # re-evaluate the four scaffold Work Orders against the repository (--markdown for tables)
 ```
 
 ## The investigation report contract
