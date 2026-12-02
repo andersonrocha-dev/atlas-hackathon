@@ -1,0 +1,17 @@
+{
+  "name": "@atlas/scripts",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "typecheck": "tsc --noEmit -p tsconfig.json"
+  },
+  "dependencies": {
+    "@atlas/analysis-contracts": "workspace:*",
+    "@demo/pharmacy-portal": "workspace:*"
+  },
+  "devDependencies": {
+    "@types/node": "^24.19.4",
+    "typescript": "~6.0.3"
+  }
+}

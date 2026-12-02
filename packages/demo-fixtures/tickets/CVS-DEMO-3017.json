@@ -1,0 +1,30 @@
+{
+  "synthetic": true,
+  "notice": "SYNTHETIC fictional change ticket for the Atlas demo. Not a real CVS ticket, policy or system.",
+  "changeRequest": {
+    "id": "CVS-DEMO-3017",
+    "title": "Add a NEEDS_INFORMATION request status.",
+    "description": "OPTIONAL scenario, not in P0: do not implement until P0 and P1 are stable. Current behavior: requests move DRAFT -> SUBMITTED -> APPROVED. Proposed behavior: introduce a NEEDS_INFORMATION status for submitted requests that need more detail before approval. The shared status enum, the transition policy, the UI status badge and filter, the reporting mapping and possibly notification behavior are affected. Whether a notification is required is an open question to clarify before recommending a change.",
+    "acceptanceCriteria": [
+      { "id": "ac-3017-01", "text": "NEEDS_INFORMATION is a value of the shared request status enum." },
+      { "id": "ac-3017-02", "text": "The transition policy defines which transitions enter and leave NEEDS_INFORMATION; all other transitions into or out of it are rejected." },
+      { "id": "ac-3017-03", "text": "The portal shows a status badge for NEEDS_INFORMATION and the request filter can select it." },
+      { "id": "ac-3017-04", "text": "Every exhaustive status mapping (including reporting) handles NEEDS_INFORMATION explicitly, verified by a contract test." },
+      { "id": "ac-3017-05", "text": "Notification behavior for NEEDS_INFORMATION is decided and documented before any notification change is recommended." }
+    ],
+    "revision": 1
+  },
+  "meta": {
+    "priority": "optional",
+    "notInP0": true,
+    "currentBehavior": "Requests move DRAFT -> SUBMITTED -> APPROVED; there is no status for requests awaiting more information.",
+    "proposedBehavior": "Add NEEDS_INFORMATION between submission and approval, with explicit transitions, UI badge/filter, reporting mapping and a clarified notification decision.",
+    "ruleIds": ["BR-04", "BR-05", "BR-07"],
+    "entityIds": { "regions": [], "pharmacies": [], "users": [], "requests": [] },
+    "openQuestions": [
+      "Which transitions are allowed (for example SUBMITTED -> NEEDS_INFORMATION and NEEDS_INFORMATION -> SUBMITTED)? Not decided.",
+      "Must the target pharmacy be notified when a request enters NEEDS_INFORMATION? Not decided (spec §5.3).",
+      "Is a NEEDS_INFORMATION request editable through the draft editor (BR-04)? Not decided."
+    ]
+  }
+}

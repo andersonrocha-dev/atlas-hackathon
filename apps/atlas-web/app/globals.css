@@ -1,0 +1,77 @@
+@import 'tailwindcss';
+
+/*
+ * Atlas theme (spec §6.1): graphite slate, semantic colour only.
+ * red = change required, amber = potential change / review, blue = verify / active run,
+ * gray = unaffected or unassessed, green = verified checks. Colour is never the only cue.
+ */
+@theme {
+  --color-ink: #1a1f27;
+  --color-panel: #20262f;
+  --color-raised: #272e39;
+  --color-line: #343d4a;
+  --color-text: #e4e9ef;
+  --color-muted: #9aa6b5;
+  --color-faint: #6f7b8b;
+  --color-risk: #f07178;
+  --color-review: #e8a74a;
+  --color-verify: #6aaef0;
+  --color-calm: #8b97a6;
+  --color-ok: #5cc794;
+
+  --font-sans: ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --font-mono: ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
+}
+
+html,
+body {
+  height: 100%;
+}
+
+body {
+  font-variant-numeric: tabular-nums;
+}
+
+:focus-visible {
+  outline: 2px solid var(--color-verify);
+  outline-offset: 2px;
+}
+
+/* React Flow on the dark theme. */
+.react-flow {
+  --xy-background-color: transparent;
+  --xy-edge-label-background-color: var(--color-ink);
+  --xy-edge-label-color: var(--color-text);
+  --xy-controls-button-background-color: var(--color-raised);
+  --xy-controls-button-background-color-hover: var(--color-line);
+  --xy-controls-button-color: var(--color-text);
+  --xy-controls-button-color-hover: var(--color-text);
+  --xy-controls-button-border-color: var(--color-line);
+  --xy-handle-background-color: transparent;
+  --xy-handle-border-color: transparent;
+}
+
+.react-flow__node {
+  transition: opacity 180ms ease;
+}
+
+.atlas-reveal {
+  animation: atlas-reveal 260ms ease-out;
+}
+
+@keyframes atlas-reveal {
+  from {
+    opacity: 0;
+    transform: scale(0.96);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+    scroll-behavior: auto !important;
+  }
+}

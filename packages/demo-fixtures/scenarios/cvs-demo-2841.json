@@ -1,0 +1,406 @@
+{
+  "synthetic": true,
+  "notice": "SYNTHETIC baseline-versus-proposed scenarios for the fictional CVS-DEMO-2841 ticket. The baseline column is checked by executing the demo-target code.",
+  "changeRequestId": "CVS-DEMO-2841",
+  "rows": [
+    {
+      "id": "sc-2841-01",
+      "kind": "submission",
+      "actorId": "U-EMP-101",
+      "actorRole": "EMPLOYEE",
+      "homePharmacyId": "PH-101",
+      "targetPharmacyId": "PH-101",
+      "regionRelation": "home-pharmacy",
+      "requestId": "REQ-1001",
+      "requestState": "DRAFT",
+      "currentResult": "Allowed",
+      "expectedResult": "Allowed",
+      "changes": false,
+      "baseline": {
+        "submission": "ALLOWED",
+        "audit": {
+          "actorId": "U-EMP-101",
+          "targetPharmacyId": "PH-101"
+        },
+        "notificationInbox": "inbox:PH-101:operations",
+        "reporting": {
+          "regionId": "NORTH-DEMO",
+          "pharmacyId": "PH-101"
+        }
+      },
+      "ruleIds": [
+        "BR-01"
+      ],
+      "acceptanceCriteriaIds": [
+        "ac-2841-01"
+      ],
+      "synthetic": true
+    },
+    {
+      "id": "sc-2841-02",
+      "kind": "submission",
+      "actorId": "U-EMP-101",
+      "actorRole": "EMPLOYEE",
+      "homePharmacyId": "PH-101",
+      "targetPharmacyId": "PH-102",
+      "regionRelation": "same-region",
+      "requestId": "REQ-1002",
+      "requestState": "DRAFT",
+      "currentResult": "Denied (FORBIDDEN)",
+      "expectedResult": "Denied (FORBIDDEN)",
+      "changes": false,
+      "baseline": {
+        "submission": "FORBIDDEN"
+      },
+      "ruleIds": [
+        "BR-01",
+        "BR-03"
+      ],
+      "acceptanceCriteriaIds": [
+        "ac-2841-02"
+      ],
+      "synthetic": true
+    },
+    {
+      "id": "sc-2841-03",
+      "kind": "submission",
+      "actorId": "U-EMP-201",
+      "actorRole": "EMPLOYEE",
+      "homePharmacyId": "PH-201",
+      "targetPharmacyId": "PH-202",
+      "regionRelation": "same-region",
+      "requestId": "REQ-1005",
+      "requestState": "DRAFT",
+      "currentResult": "Denied (FORBIDDEN)",
+      "expectedResult": "Denied (FORBIDDEN)",
+      "changes": false,
+      "baseline": {
+        "submission": "FORBIDDEN"
+      },
+      "ruleIds": [
+        "BR-01",
+        "BR-03"
+      ],
+      "acceptanceCriteriaIds": [
+        "ac-2841-02"
+      ],
+      "synthetic": true
+    },
+    {
+      "id": "sc-2841-04",
+      "kind": "submission",
+      "actorId": "U-EMP-201",
+      "actorRole": "EMPLOYEE",
+      "homePharmacyId": "PH-201",
+      "targetPharmacyId": "PH-102",
+      "regionRelation": "cross-region",
+      "requestId": "REQ-1002",
+      "requestState": "DRAFT",
+      "currentResult": "Denied (FORBIDDEN)",
+      "expectedResult": "Denied (FORBIDDEN)",
+      "changes": false,
+      "baseline": {
+        "submission": "FORBIDDEN"
+      },
+      "ruleIds": [
+        "BR-01",
+        "BR-03"
+      ],
+      "acceptanceCriteriaIds": [
+        "ac-2841-02"
+      ],
+      "synthetic": true
+    },
+    {
+      "id": "sc-2841-05",
+      "kind": "submission",
+      "actorId": "U-RADM-NORTH",
+      "actorRole": "REGIONAL_ADMIN",
+      "homePharmacyId": "PH-101",
+      "targetPharmacyId": "PH-101",
+      "regionRelation": "home-pharmacy",
+      "requestId": "REQ-1001",
+      "requestState": "DRAFT",
+      "currentResult": "Allowed",
+      "expectedResult": "Allowed",
+      "changes": false,
+      "baseline": {
+        "submission": "ALLOWED",
+        "audit": {
+          "actorId": "U-RADM-NORTH",
+          "targetPharmacyId": "PH-101"
+        },
+        "notificationInbox": "inbox:PH-101:operations",
+        "reporting": {
+          "regionId": "NORTH-DEMO",
+          "pharmacyId": "PH-101"
+        }
+      },
+      "ruleIds": [
+        "BR-02"
+      ],
+      "acceptanceCriteriaIds": [
+        "ac-2841-03"
+      ],
+      "synthetic": true
+    },
+    {
+      "id": "sc-2841-06",
+      "kind": "submission",
+      "actorId": "U-RADM-NORTH",
+      "actorRole": "REGIONAL_ADMIN",
+      "homePharmacyId": "PH-101",
+      "targetPharmacyId": "PH-102",
+      "regionRelation": "same-region",
+      "requestId": "REQ-1002",
+      "requestState": "DRAFT",
+      "currentResult": "Denied (FORBIDDEN)",
+      "expectedResult": "Allowed (delegated submission)",
+      "changes": true,
+      "baseline": {
+        "submission": "FORBIDDEN"
+      },
+      "ruleIds": [
+        "BR-02"
+      ],
+      "acceptanceCriteriaIds": [
+        "ac-2841-04"
+      ],
+      "synthetic": true
+    },
+    {
+      "id": "sc-2841-07",
+      "kind": "submission",
+      "actorId": "U-RADM-SOUTH",
+      "actorRole": "REGIONAL_ADMIN",
+      "homePharmacyId": "PH-201",
+      "targetPharmacyId": "PH-202",
+      "regionRelation": "same-region",
+      "requestId": "REQ-1005",
+      "requestState": "DRAFT",
+      "currentResult": "Denied (FORBIDDEN)",
+      "expectedResult": "Allowed (delegated submission)",
+      "changes": true,
+      "baseline": {
+        "submission": "FORBIDDEN"
+      },
+      "ruleIds": [
+        "BR-02"
+      ],
+      "acceptanceCriteriaIds": [
+        "ac-2841-04"
+      ],
+      "note": "REQ-1005 was created by U-RADM-SOUTH, who still cannot submit it under the baseline.",
+      "synthetic": true
+    },
+    {
+      "id": "sc-2841-08",
+      "kind": "submission",
+      "actorId": "U-RADM-SOUTH",
+      "actorRole": "REGIONAL_ADMIN",
+      "homePharmacyId": "PH-201",
+      "targetPharmacyId": "PH-102",
+      "regionRelation": "cross-region",
+      "requestId": "REQ-1002",
+      "requestState": "DRAFT",
+      "currentResult": "Denied (FORBIDDEN)",
+      "expectedResult": "Denied (FORBIDDEN)",
+      "changes": false,
+      "baseline": {
+        "submission": "FORBIDDEN"
+      },
+      "ruleIds": [
+        "BR-02",
+        "BR-03"
+      ],
+      "acceptanceCriteriaIds": [
+        "ac-2841-05"
+      ],
+      "note": "U-RADM-SOUTH acts as the unrelated-region user for NORTH-DEMO.",
+      "synthetic": true
+    },
+    {
+      "id": "sc-2841-09",
+      "kind": "submission",
+      "actorId": "U-RADM-NORTH",
+      "actorRole": "REGIONAL_ADMIN",
+      "homePharmacyId": "PH-101",
+      "targetPharmacyId": "PH-202",
+      "regionRelation": "cross-region",
+      "requestId": "REQ-1005",
+      "requestState": "DRAFT",
+      "currentResult": "Denied (FORBIDDEN)",
+      "expectedResult": "Denied (FORBIDDEN)",
+      "changes": false,
+      "baseline": {
+        "submission": "FORBIDDEN"
+      },
+      "ruleIds": [
+        "BR-02",
+        "BR-03"
+      ],
+      "acceptanceCriteriaIds": [
+        "ac-2841-05"
+      ],
+      "note": "U-RADM-NORTH acts as the unrelated-region user for SOUTH-DEMO.",
+      "synthetic": true
+    },
+    {
+      "id": "sc-2841-10",
+      "kind": "submission",
+      "actorId": "U-RADM-NORTH",
+      "actorRole": "REGIONAL_ADMIN",
+      "homePharmacyId": "PH-101",
+      "targetPharmacyId": "PH-101",
+      "regionRelation": "home-pharmacy",
+      "requestId": "REQ-1003",
+      "requestState": "SUBMITTED",
+      "currentResult": "Rejected (INVALID_STATE)",
+      "expectedResult": "Rejected (INVALID_STATE)",
+      "changes": false,
+      "baseline": {
+        "submission": "INVALID_STATE"
+      },
+      "ruleIds": [
+        "BR-04"
+      ],
+      "acceptanceCriteriaIds": [
+        "ac-2841-06"
+      ],
+      "synthetic": true
+    },
+    {
+      "id": "sc-2841-11",
+      "kind": "submission",
+      "actorId": "U-RADM-SOUTH",
+      "actorRole": "REGIONAL_ADMIN",
+      "homePharmacyId": "PH-201",
+      "targetPharmacyId": "PH-201",
+      "regionRelation": "home-pharmacy",
+      "requestId": "REQ-1004",
+      "requestState": "APPROVED",
+      "currentResult": "Rejected (INVALID_STATE)",
+      "expectedResult": "Rejected (INVALID_STATE)",
+      "changes": false,
+      "baseline": {
+        "submission": "INVALID_STATE"
+      },
+      "ruleIds": [
+        "BR-04"
+      ],
+      "acceptanceCriteriaIds": [
+        "ac-2841-06"
+      ],
+      "synthetic": true
+    },
+    {
+      "id": "sc-2841-12",
+      "kind": "submission",
+      "actorId": "U-RADM-NORTH",
+      "actorRole": "REGIONAL_ADMIN",
+      "homePharmacyId": "PH-101",
+      "targetPharmacyId": "PH-999",
+      "regionRelation": "unknown-pharmacy",
+      "requestId": "REQ-9001",
+      "requestState": "DRAFT",
+      "currentResult": "Denied (FORBIDDEN, fails closed)",
+      "expectedResult": "Denied (FORBIDDEN, fails closed)",
+      "changes": false,
+      "baseline": {
+        "submission": "FORBIDDEN"
+      },
+      "ruleIds": [
+        "BR-03"
+      ],
+      "acceptanceCriteriaIds": [
+        "ac-2841-09"
+      ],
+      "note": "PH-999 and REQ-9001 are negative identifiers, absent from the directory and repository.",
+      "synthetic": true
+    },
+    {
+      "id": "sc-2841-13",
+      "kind": "side-effect",
+      "actorId": "U-RADM-NORTH",
+      "actorRole": "REGIONAL_ADMIN",
+      "homePharmacyId": "PH-101",
+      "targetPharmacyId": "PH-102",
+      "regionRelation": "same-region",
+      "requestId": "REQ-1002",
+      "requestState": "DRAFT",
+      "currentResult": "Not reachable: submission is denied, and the audit contract has no delegation attribute",
+      "expectedResult": "Audit record with actorId U-RADM-NORTH, targetPharmacyId PH-102 and delegation flagged",
+      "changes": true,
+      "baseline": {
+        "submission": "FORBIDDEN"
+      },
+      "ruleIds": [
+        "BR-06"
+      ],
+      "acceptanceCriteriaIds": [
+        "ac-2841-07"
+      ],
+      "synthetic": true
+    },
+    {
+      "id": "sc-2841-14",
+      "kind": "side-effect",
+      "actorId": "U-RADM-NORTH",
+      "actorRole": "REGIONAL_ADMIN",
+      "homePharmacyId": "PH-101",
+      "targetPharmacyId": "PH-102",
+      "regionRelation": "same-region",
+      "requestId": "REQ-1002",
+      "requestState": "DRAFT",
+      "currentResult": "Not reachable: submission is denied",
+      "expectedResult": "Notification to inbox:PH-102:operations; reporting counted under NORTH-DEMO / PH-102 (target, not home PH-101)",
+      "changes": true,
+      "baseline": {
+        "submission": "FORBIDDEN"
+      },
+      "ruleIds": [
+        "BR-05",
+        "BR-07"
+      ],
+      "acceptanceCriteriaIds": [
+        "ac-2841-08"
+      ],
+      "synthetic": true
+    },
+    {
+      "id": "sc-2841-15",
+      "kind": "side-effect",
+      "actorId": "U-EMP-101",
+      "actorRole": "EMPLOYEE",
+      "homePharmacyId": "PH-101",
+      "targetPharmacyId": "PH-101",
+      "regionRelation": "home-pharmacy",
+      "requestId": "REQ-1001",
+      "requestState": "DRAFT",
+      "currentResult": "Audit actor U-EMP-101 / target PH-101; notification to inbox:PH-101:operations; reporting under NORTH-DEMO / PH-101",
+      "expectedResult": "Unchanged (regression check)",
+      "changes": false,
+      "baseline": {
+        "submission": "ALLOWED",
+        "audit": {
+          "actorId": "U-EMP-101",
+          "targetPharmacyId": "PH-101"
+        },
+        "notificationInbox": "inbox:PH-101:operations",
+        "reporting": {
+          "regionId": "NORTH-DEMO",
+          "pharmacyId": "PH-101"
+        }
+      },
+      "ruleIds": [
+        "BR-05",
+        "BR-06",
+        "BR-07"
+      ],
+      "acceptanceCriteriaIds": [
+        "ac-2841-08"
+      ],
+      "synthetic": true
+    }
+  ]
+}

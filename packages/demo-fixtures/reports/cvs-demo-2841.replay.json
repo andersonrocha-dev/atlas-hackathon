@@ -1,0 +1,457 @@
+{
+  "schemaVersion": 1,
+  "runId": "run-cvs-demo-2841-fixture",
+  "input": {
+    "runId": "run-cvs-demo-2841-fixture",
+    "repositoryRevision": "synthetic-rev-2841-provisional",
+    "request": {
+      "id": "CVS-DEMO-2841",
+      "title": "Allow regional administrators to submit administrative requests on behalf of pharmacies within their assigned region",
+      "description": "A regional administrator may submit a draft for another pharmacy within the assigned region. Standard employee restrictions remain unchanged. Cross-region submission must remain forbidden. Audit records must distinguish the actor from the target pharmacy and capture delegated submission. Notifications and reports must continue to use the target pharmacy.",
+      "acceptanceCriteria": [
+        { "id": "ac-employee-own", "text": "Standard employee + own pharmacy: allowed (unchanged)." },
+        { "id": "ac-employee-other", "text": "Standard employee + other pharmacy: denied (unchanged)." },
+        { "id": "ac-regional-own", "text": "Regional admin + own pharmacy: allowed (unchanged)." },
+        { "id": "ac-regional-in-region", "text": "Regional admin + other pharmacy in assigned region: allowed (new)." },
+        { "id": "ac-regional-out-of-region", "text": "Regional admin + pharmacy outside assigned region: denied (unchanged)." },
+        { "id": "ac-non-draft", "text": "Submitted/non-draft request: rejected according to existing transition rules." },
+        { "id": "ac-audit-delegation", "text": "Delegated successful submission: audit records actor and target correctly and flags delegation." },
+        { "id": "ac-target-routing", "text": "Successful submission routes notification and reporting to target pharmacy." },
+        { "id": "ac-fail-closed", "text": "Missing/unknown pharmacy or region: fail closed." }
+      ],
+      "revision": 1
+    }
+  },
+  "mode": "replay",
+  "originalMode": "synthetic-fixture",
+  "status": "completed",
+  "nodes": [
+    { "id": "n-request-editor", "label": "RequestEditor", "kind": "feature", "domain": "portal-web", "evidenceIds": ["ev-request-editor"] },
+    { "id": "n-pharmacy-selector", "label": "PharmacySelector", "kind": "feature", "domain": "portal-web", "evidenceIds": ["ev-pharmacy-selector"] },
+    { "id": "n-request-controller", "label": "RequestController · submit", "kind": "service", "domain": "api-gateway", "evidenceIds": ["ev-request-controller"] },
+    { "id": "n-rule-br02", "label": "BR-02 Regional submission scope", "kind": "rule", "domain": "identity-access", "evidenceIds": ["ev-br02"] },
+    { "id": "n-permissions", "label": "permissions.ts · canSubmitRequest", "kind": "module", "domain": "identity-access", "evidenceIds": ["ev-can-submit", "ev-can-view"] },
+    { "id": "n-region-lookup", "label": "regionLookup.ts", "kind": "module", "domain": "pharmacy-directory", "evidenceIds": ["ev-region-lookup"] },
+    { "id": "n-submit-request", "label": "submitRequest.ts", "kind": "module", "domain": "request-service", "evidenceIds": ["ev-submit-request"] },
+    { "id": "n-audit-writer", "label": "writeAuditEvent.ts", "kind": "module", "domain": "audit-service", "evidenceIds": ["ev-audit-writer"] },
+    { "id": "n-notification-router", "label": "routeNotification.ts", "kind": "module", "domain": "notification-service", "evidenceIds": ["ev-route-notification"] },
+    { "id": "n-reporting-aggregate", "label": "aggregateRequests.ts", "kind": "module", "domain": "reporting-service", "evidenceIds": ["ev-aggregate-requests"] },
+    { "id": "n-rule-br06", "label": "BR-06 Submission audit record", "kind": "rule", "domain": "shared-contracts", "evidenceIds": ["ev-br06"] },
+    { "id": "n-audit-contract", "label": "AuditEvent contract", "kind": "contract", "domain": "shared-contracts", "evidenceIds": ["ev-audit-contract"] },
+    { "id": "n-submitted-event", "label": "RequestSubmitted event", "kind": "contract", "domain": "shared-contracts", "evidenceIds": ["ev-submitted-event"] },
+    { "id": "n-permissions-test", "label": "permissions.test.ts", "kind": "test", "domain": "identity-access", "evidenceIds": ["ev-permissions-test"] },
+    { "id": "n-submit-request-test", "label": "submitRequest.test.ts", "kind": "test", "domain": "request-service", "evidenceIds": ["ev-submit-request-test"] }
+  ],
+  "edges": [
+    { "id": "e-permissions-enforces-br02", "source": "n-permissions", "target": "n-rule-br02", "relation": "enforces", "provenance": "declared", "evidenceIds": ["ev-br02"] },
+    { "id": "e-permissions-imports-region", "source": "n-permissions", "target": "n-region-lookup", "relation": "imports", "provenance": "static", "evidenceIds": ["ev-can-view"] },
+    { "id": "e-submit-imports-permissions", "source": "n-submit-request", "target": "n-permissions", "relation": "imports", "provenance": "static", "evidenceIds": ["ev-submit-request"] },
+    { "id": "e-controller-calls-submit", "source": "n-request-controller", "target": "n-submit-request", "relation": "calls", "provenance": "static", "evidenceIds": ["ev-request-controller"] },
+    { "id": "e-editor-uses-submit-api", "source": "n-request-editor", "target": "n-request-controller", "relation": "uses_api", "provenance": "declared", "evidenceIds": ["ev-request-editor"] },
+    { "id": "e-editor-imports-selector", "source": "n-request-editor", "target": "n-pharmacy-selector", "relation": "imports", "provenance": "static", "evidenceIds": ["ev-request-editor"] },
+    { "id": "e-audit-contract-enforces-br06", "source": "n-audit-contract", "target": "n-rule-br06", "relation": "enforces", "provenance": "declared", "evidenceIds": ["ev-br06"] },
+    { "id": "e-writer-implements-audit", "source": "n-audit-writer", "target": "n-audit-contract", "relation": "implements", "provenance": "static", "evidenceIds": ["ev-audit-writer"] },
+    { "id": "e-submit-imports-audit", "source": "n-submit-request", "target": "n-audit-contract", "relation": "imports", "provenance": "static", "evidenceIds": ["ev-submit-request"] },
+    { "id": "e-submit-publishes-event", "source": "n-submit-request", "target": "n-submitted-event", "relation": "publishes", "provenance": "declared", "evidenceIds": ["ev-submit-request"] },
+    { "id": "e-notification-consumes-event", "source": "n-notification-router", "target": "n-submitted-event", "relation": "consumes", "provenance": "declared", "evidenceIds": ["ev-route-notification"] },
+    { "id": "e-reporting-consumes-event", "source": "n-reporting-aggregate", "target": "n-submitted-event", "relation": "consumes", "provenance": "declared", "evidenceIds": ["ev-aggregate-requests"] },
+    { "id": "e-permissions-test-covers", "source": "n-permissions-test", "target": "n-permissions", "relation": "covers", "provenance": "static", "evidenceIds": ["ev-permissions-test"] },
+    { "id": "e-submit-test-covers", "source": "n-submit-request-test", "target": "n-submit-request", "relation": "covers", "provenance": "static", "evidenceIds": ["ev-submit-request-test"] }
+  ],
+  "evidence": [
+    {
+      "id": "ev-br02",
+      "path": "docs/business-rules.md",
+      "startLine": 5,
+      "endLine": 5,
+      "excerpt": "BR-02: A regional administrator can view requests across pharmacies in their assigned region, but the current submission policy permits submissions only for their own assigned pharmacy.",
+      "sourceKind": "declared",
+      "revision": "synthetic-rev-2841-provisional"
+    },
+    {
+      "id": "ev-br06",
+      "path": "docs/business-rules.md",
+      "startLine": 9,
+      "endLine": 9,
+      "excerpt": "BR-06: Every successful submission records actor ID, target pharmacy ID and action. The existing audit contract does not capture delegated submission as a separate attribute.",
+      "sourceKind": "declared",
+      "revision": "synthetic-rev-2841-provisional"
+    },
+    {
+      "id": "ev-can-view",
+      "path": "services/identity-access/permissions.ts",
+      "startLine": 5,
+      "endLine": 10,
+      "excerpt": "export function canViewPharmacy(actor: Actor, pharmacyId: string): boolean {\n  if (actor.role === 'REGIONAL_ADMIN') {\n    return regionOf(pharmacyId) === actor.regionId;\n  }\n  return actor.homePharmacyId === pharmacyId;\n}",
+      "sourceKind": "static",
+      "revision": "synthetic-rev-2841-provisional"
+    },
+    {
+      "id": "ev-can-submit",
+      "path": "services/identity-access/permissions.ts",
+      "startLine": 12,
+      "endLine": 14,
+      "excerpt": "export function canSubmitRequest(actor: Actor, targetPharmacyId: string): boolean {\n  return actor.homePharmacyId === targetPharmacyId;\n}",
+      "sourceKind": "static",
+      "revision": "synthetic-rev-2841-provisional"
+    },
+    {
+      "id": "ev-region-lookup",
+      "path": "services/pharmacy-directory/regionLookup.ts",
+      "startLine": 3,
+      "endLine": 6,
+      "excerpt": "export function regionOf(pharmacyId: string): RegionId | undefined {\n  const pharmacy = PHARMACIES.find((p) => p.id === pharmacyId);\n  return pharmacy?.regionId;\n}",
+      "sourceKind": "static",
+      "revision": "synthetic-rev-2841-provisional"
+    },
+    {
+      "id": "ev-pharmacy-selector",
+      "path": "pharmacy-portal-demo/components/PharmacySelector.tsx",
+      "startLine": 8,
+      "endLine": 11,
+      "excerpt": "const submittable = pharmacies.filter(\n  (pharmacy) => pharmacy.id === actor.homePharmacyId,\n);\nreturn <Select options={submittable} label=\"Submit for pharmacy\" />;",
+      "sourceKind": "static",
+      "revision": "synthetic-rev-2841-provisional"
+    },
+    {
+      "id": "ev-request-editor",
+      "path": "pharmacy-portal-demo/components/RequestEditor.tsx",
+      "startLine": 21,
+      "endLine": 27,
+      "excerpt": "import { PharmacySelector } from './PharmacySelector';\n\nasync function onSubmit() {\n  const res = await api.post(`/requests/${request.id}/submit`, { targetPharmacyId });\n  if (res.status === 403) setError('You can only submit for your own pharmacy.');\n  else if (!res.ok) setError('Submission failed.');\n}",
+      "sourceKind": "static",
+      "revision": "synthetic-rev-2841-provisional"
+    },
+    {
+      "id": "ev-request-controller",
+      "path": "services/api-gateway/requestController.ts",
+      "startLine": 14,
+      "endLine": 18,
+      "excerpt": "router.post('/requests/:id/submit', async (req, res) => {\n  const result = await submitRequest(req.context.actor, req.params.id, req.body.targetPharmacyId);\n  if (result.kind === 'forbidden') return res.status(403).json({ error: 'FORBIDDEN' });\n  return res.status(200).json(result.request);\n});",
+      "sourceKind": "static",
+      "revision": "synthetic-rev-2841-provisional"
+    },
+    {
+      "id": "ev-submit-request",
+      "path": "services/request-service/submitRequest.ts",
+      "startLine": 10,
+      "endLine": 19,
+      "excerpt": "export async function submitRequest(actor: Actor, requestId: string, targetPharmacyId: string) {\n  const request = await requests.get(requestId);\n  if (request.status !== 'DRAFT') return { kind: 'invalid_state' } as const;\n  if (!canSubmitRequest(actor, targetPharmacyId)) return { kind: 'forbidden' } as const;\n  const submitted = await requests.update(requestId, { status: 'SUBMITTED', targetPharmacyId });\n  const audit: AuditEvent = { actorId: actor.id, targetPharmacyId, action: 'REQUEST_SUBMITTED' };\n  await writeAuditEvent(audit);\n  await events.publish<RequestSubmitted>({ type: 'RequestSubmitted', requestId, targetPharmacyId });\n  return { kind: 'ok', request: submitted } as const;\n}",
+      "sourceKind": "static",
+      "revision": "synthetic-rev-2841-provisional"
+    },
+    {
+      "id": "ev-audit-contract",
+      "path": "shared/contracts/audit.ts",
+      "startLine": 1,
+      "endLine": 5,
+      "excerpt": "export interface AuditEvent {\n  actorId: string;\n  targetPharmacyId: string;\n  action: 'REQUEST_SUBMITTED' | 'REQUEST_APPROVED';\n}",
+      "sourceKind": "static",
+      "revision": "synthetic-rev-2841-provisional"
+    },
+    {
+      "id": "ev-audit-writer",
+      "path": "services/audit-service/writeAuditEvent.ts",
+      "startLine": 4,
+      "endLine": 10,
+      "excerpt": "export async function writeAuditEvent(event: AuditEvent): Promise<void> {\n  await auditStore.insert({\n    actor_id: event.actorId,\n    target_pharmacy_id: event.targetPharmacyId,\n    action: event.action,\n  });\n}",
+      "sourceKind": "static",
+      "revision": "synthetic-rev-2841-provisional"
+    },
+    {
+      "id": "ev-submitted-event",
+      "path": "shared/contracts/events.ts",
+      "startLine": 1,
+      "endLine": 5,
+      "excerpt": "export interface RequestSubmitted {\n  type: 'RequestSubmitted';\n  requestId: string;\n  targetPharmacyId: string;\n}",
+      "sourceKind": "static",
+      "revision": "synthetic-rev-2841-provisional"
+    },
+    {
+      "id": "ev-route-notification",
+      "path": "services/notification-service/routeNotification.ts",
+      "startLine": 4,
+      "endLine": 7,
+      "excerpt": "export function routeNotification(event: RequestSubmitted): NotificationTarget {\n  // Routes by the request's target pharmacy, not the actor's home pharmacy (BR-05).\n  return { pharmacyId: event.targetPharmacyId, channel: 'pharmacy-inbox' };\n}",
+      "sourceKind": "static",
+      "revision": "synthetic-rev-2841-provisional"
+    },
+    {
+      "id": "ev-aggregate-requests",
+      "path": "services/reporting-service/aggregateRequests.ts",
+      "startLine": 4,
+      "endLine": 9,
+      "excerpt": "export function aggregateRequests(events: RequestSubmitted[]): RegionalReport {\n  const byPharmacy = groupBy(events, (e) => e.targetPharmacyId);\n  return Object.entries(byPharmacy).map(([pharmacyId, items]) => ({\n    pharmacyId, regionId: regionOf(pharmacyId), submitted: items.length,\n  }));\n}",
+      "sourceKind": "static",
+      "revision": "synthetic-rev-2841-provisional"
+    },
+    {
+      "id": "ev-permissions-test",
+      "path": "tests/identity-access/permissions.test.ts",
+      "startLine": 6,
+      "endLine": 12,
+      "excerpt": "describe('canSubmitRequest', () => {\n  it('allows an employee to submit for the home pharmacy', () => {\n    expect(canSubmitRequest(employeePh101, 'PH-101')).toBe(true);\n  });\n  it('denies an employee submitting for another pharmacy', () => {\n    expect(canSubmitRequest(employeePh101, 'PH-102')).toBe(false);\n  });",
+      "sourceKind": "static",
+      "revision": "synthetic-rev-2841-provisional"
+    },
+    {
+      "id": "ev-submit-request-test",
+      "path": "tests/request-service/submitRequest.test.ts",
+      "startLine": 5,
+      "endLine": 8,
+      "excerpt": "it('rejects submitting a request that is not a draft', async () => {\n  const result = await submitRequest(employeePh101, submittedRequest.id, 'PH-101');\n  expect(result.kind).toBe('invalid_state');\n});",
+      "sourceKind": "static",
+      "revision": "synthetic-rev-2841-provisional"
+    }
+  ],
+  "findings": [
+    {
+      "id": "f-submission-policy",
+      "title": "Submission policy restricts target to home pharmacy",
+      "summary": "canSubmitRequest compares the actor's home pharmacy with the target pharmacy, so a regional administrator submitting for another pharmacy in the assigned region is denied. BR-02 encodes the same restriction.",
+      "severity": "high",
+      "certainty": "confirmed",
+      "disposition": "change_required",
+      "nodeIds": ["n-permissions", "n-rule-br02"],
+      "paths": [
+        {
+          "nodeIds": ["n-rule-br02", "n-permissions", "n-submit-request", "n-request-controller", "n-request-editor"],
+          "edgeIds": ["e-permissions-enforces-br02", "e-submit-imports-permissions", "e-controller-calls-submit", "e-editor-uses-submit-api"],
+          "explanation": "BR-02 changes; permissions.ts enforces it; submitRequest imports the policy; the submit endpoint calls submitRequest; RequestEditor uses that endpoint."
+        }
+      ],
+      "evidenceIds": ["ev-can-submit", "ev-br02"],
+      "recommendation": "Extend canSubmitRequest so a regional administrator may submit for pharmacies whose resolved region equals the actor's assigned region. Fail closed when the region cannot be resolved, and keep employee rules unchanged."
+    },
+    {
+      "id": "f-selector-scope",
+      "title": "Pharmacy selector hides eligible regional targets",
+      "summary": "PharmacySelector filters submission targets to the home pharmacy, so the UI never offers in-region pharmacies even once the server allows them.",
+      "severity": "medium",
+      "certainty": "confirmed",
+      "disposition": "change_required",
+      "nodeIds": ["n-pharmacy-selector"],
+      "paths": [
+        {
+          "nodeIds": ["n-pharmacy-selector"],
+          "edgeIds": [],
+          "explanation": "Seeded directly from the requirement: the selector's filtering is independently evidenced, not reached through the policy."
+        }
+      ],
+      "evidenceIds": ["ev-pharmacy-selector"],
+      "recommendation": "Align selectable targets with the new policy (home pharmacy plus in-region pharmacies for regional administrators). Keep backend enforcement authoritative (BR-08)."
+    },
+    {
+      "id": "f-submit-handler",
+      "title": "Request handler depends on the authorization policy",
+      "summary": "submitRequest checks the draft state and authorization before updating status, writing audit and publishing the event. The call order already puts authorization ahead of side effects.",
+      "severity": "medium",
+      "certainty": "inferred",
+      "disposition": "verify_only",
+      "nodeIds": ["n-submit-request"],
+      "paths": [
+        {
+          "nodeIds": ["n-permissions", "n-submit-request"],
+          "edgeIds": ["e-submit-imports-permissions"],
+          "explanation": "submitRequest imports canSubmitRequest, so a policy change reaches it as a consumer."
+        }
+      ],
+      "evidenceIds": ["ev-submit-request"],
+      "recommendation": "Confirm authorization still precedes every side effect. Adjust the call only if the policy needs extra context such as the actor's region."
+    },
+    {
+      "id": "f-audit-contract",
+      "title": "Audit contract lacks a delegation attribute",
+      "summary": "AuditEvent records actorId and targetPharmacyId only. A delegated submission can't be told apart from an own-pharmacy submission, which BR-06 and the acceptance criteria require.",
+      "severity": "high",
+      "certainty": "confirmed",
+      "disposition": "change_required",
+      "nodeIds": ["n-audit-contract", "n-rule-br06"],
+      "paths": [
+        {
+          "nodeIds": ["n-rule-br06", "n-audit-contract"],
+          "edgeIds": ["e-audit-contract-enforces-br06"],
+          "explanation": "BR-06 changes to require delegation information; the AuditEvent contract carries that rule."
+        },
+        {
+          "nodeIds": ["n-audit-contract", "n-submit-request"],
+          "edgeIds": ["e-submit-imports-audit"],
+          "explanation": "submitRequest builds AuditEvent, so it must populate the new attribute."
+        }
+      ],
+      "evidenceIds": ["ev-audit-contract", "ev-br06"],
+      "recommendation": "Add explicit delegation information (for example a delegated flag or onBehalfOf field). Make it optional or defaulted so existing producers stay compatible."
+    },
+    {
+      "id": "f-audit-writer",
+      "title": "Audit persistence must retain delegation information",
+      "summary": "writeAuditEvent maps fields explicitly into the store. A new contract field is dropped unless the writer persists it.",
+      "severity": "medium",
+      "certainty": "inferred",
+      "disposition": "potential_change",
+      "nodeIds": ["n-audit-writer"],
+      "paths": [
+        {
+          "nodeIds": ["n-audit-contract", "n-audit-writer"],
+          "edgeIds": ["e-writer-implements-audit"],
+          "explanation": "writeAuditEvent implements the AuditEvent contract; a contract change propagates to its implementation."
+        }
+      ],
+      "evidenceIds": ["ev-audit-writer"],
+      "recommendation": "Persist the delegation field and confirm the stored schema accepts it; verify with a contract test."
+    },
+    {
+      "id": "f-surface-outcome",
+      "title": "Endpoint and editor surface the new authorization outcome",
+      "summary": "The submit endpoint maps a forbidden result to 403, and RequestEditor shows a home-pharmacy-only message for 403. The mapping itself may stay, but the message will be wrong for regional administrators.",
+      "severity": "low",
+      "certainty": "inferred",
+      "disposition": "potential_change",
+      "nodeIds": ["n-request-controller", "n-request-editor"],
+      "paths": [
+        {
+          "nodeIds": ["n-permissions", "n-submit-request", "n-request-controller", "n-request-editor"],
+          "edgeIds": ["e-submit-imports-permissions", "e-controller-calls-submit", "e-editor-uses-submit-api"],
+          "explanation": "Transitive consumers of the policy through submitRequest and the submit endpoint."
+        }
+      ],
+      "evidenceIds": ["ev-request-controller", "ev-request-editor"],
+      "recommendation": "Keep the 403 mapping; update the editor's denial message to describe the allowed scope."
+    },
+    {
+      "id": "f-notification",
+      "title": "Notification routing already uses the target pharmacy",
+      "summary": "routeNotification routes RequestSubmitted by targetPharmacyId, which already satisfies the requirement for delegated submissions.",
+      "severity": "low",
+      "certainty": "confirmed",
+      "disposition": "verify_only",
+      "nodeIds": ["n-notification-router", "n-submitted-event"],
+      "paths": [
+        {
+          "nodeIds": ["n-submit-request", "n-submitted-event", "n-notification-router"],
+          "edgeIds": ["e-submit-publishes-event", "e-notification-consumes-event"],
+          "explanation": "submitRequest publishes RequestSubmitted; routeNotification consumes it. A verification candidate, not a confirmed break."
+        }
+      ],
+      "evidenceIds": ["ev-route-notification", "ev-submitted-event"],
+      "recommendation": "Add a regression scenario for a delegated submission; no code change unless that scenario fails."
+    },
+    {
+      "id": "f-reporting",
+      "title": "Reporting already groups by the target pharmacy",
+      "summary": "aggregateRequests groups RequestSubmitted events by targetPharmacyId and resolves the region from the target, so delegated submissions land on the right pharmacy.",
+      "severity": "low",
+      "certainty": "confirmed",
+      "disposition": "verify_only",
+      "nodeIds": ["n-reporting-aggregate"],
+      "paths": [
+        {
+          "nodeIds": ["n-submit-request", "n-submitted-event", "n-reporting-aggregate"],
+          "edgeIds": ["e-submit-publishes-event", "e-reporting-consumes-event"],
+          "explanation": "submitRequest publishes RequestSubmitted; aggregateRequests consumes it. A verification candidate, not a confirmed break."
+        }
+      ],
+      "evidenceIds": ["ev-aggregate-requests"],
+      "recommendation": "Add a regression scenario; no code change unless that scenario fails."
+    },
+    {
+      "id": "f-missing-tests",
+      "title": "Regional delegated submission tests are missing",
+      "summary": "Existing tests cover employee home-pharmacy and cross-pharmacy cases only. No test covers regional in-region, out-of-region or unknown-region submissions.",
+      "severity": "high",
+      "certainty": "confirmed",
+      "disposition": "change_required",
+      "nodeIds": ["n-permissions-test", "n-submit-request-test"],
+      "paths": [
+        {
+          "nodeIds": ["n-permissions", "n-permissions-test"],
+          "edgeIds": ["e-permissions-test-covers"],
+          "explanation": "permissions.test.ts covers the changed policy."
+        },
+        {
+          "nodeIds": ["n-submit-request", "n-submit-request-test"],
+          "edgeIds": ["e-submit-test-covers"],
+          "explanation": "submitRequest.test.ts covers the submission path."
+        }
+      ],
+      "evidenceIds": ["ev-permissions-test", "ev-submit-request-test"],
+      "recommendation": "Add positive and negative regional cases to the policy tests and a delegated submission integration test."
+    },
+    {
+      "id": "f-region-unknown",
+      "title": "Unknown pharmacy region behavior is not evidenced",
+      "summary": "regionOf returns undefined for an unknown pharmacy. Whether every caller treats undefined as a denial could not be established from the indexed sources.",
+      "severity": "medium",
+      "certainty": "unknown",
+      "disposition": "unknown",
+      "nodeIds": ["n-region-lookup"],
+      "paths": [
+        {
+          "nodeIds": ["n-region-lookup"],
+          "edgeIds": [],
+          "explanation": "Seeded from the fail-closed acceptance criterion; the new policy will depend on region resolution."
+        }
+      ],
+      "evidenceIds": ["ev-region-lookup"],
+      "recommendation": "Check every regionOf caller for undefined handling, and make the new policy deny when either region is unresolved."
+    }
+  ],
+  "tests": [
+    { "id": "t-existing-employee-own", "title": "Employee submits for home pharmacy", "kind": "unit", "status": "existing", "execution": "not_run", "acceptanceCriteriaIds": ["ac-employee-own"], "findingIds": [], "evidenceIds": ["ev-permissions-test"], "given": "a standard employee at PH-101", "when": "they submit for PH-101", "then": "canSubmitRequest returns true" },
+    { "id": "t-existing-employee-other", "title": "Employee denied for another pharmacy", "kind": "negative", "status": "existing", "execution": "not_run", "acceptanceCriteriaIds": ["ac-employee-other"], "findingIds": [], "evidenceIds": ["ev-permissions-test"], "given": "a standard employee at PH-101", "when": "they submit for PH-102", "then": "canSubmitRequest returns false" },
+    { "id": "t-existing-non-draft", "title": "Non-draft request rejected", "kind": "integration", "status": "existing", "execution": "not_run", "acceptanceCriteriaIds": ["ac-non-draft"], "findingIds": [], "evidenceIds": ["ev-submit-request-test"], "given": "a SUBMITTED request", "when": "it is submitted again", "then": "submitRequest returns invalid_state" },
+    { "id": "t-regional-own", "title": "Regional admin submits for home pharmacy", "kind": "unit", "status": "missing", "execution": "not_run", "acceptanceCriteriaIds": ["ac-regional-own"], "findingIds": ["f-missing-tests"], "evidenceIds": [], "given": "a regional admin of NORTH-DEMO homed at PH-101", "when": "they submit for PH-101", "then": "the submission is allowed" },
+    { "id": "t-regional-in-region", "title": "Regional admin submits for in-region pharmacy", "kind": "unit", "status": "missing", "execution": "not_run", "acceptanceCriteriaIds": ["ac-regional-in-region"], "findingIds": ["f-submission-policy", "f-missing-tests"], "evidenceIds": ["ev-can-submit"], "given": "a regional admin of NORTH-DEMO homed at PH-101", "when": "they submit for PH-102 (NORTH-DEMO)", "then": "the submission is allowed" },
+    { "id": "t-regional-out-of-region", "title": "Regional admin denied outside assigned region", "kind": "negative", "status": "missing", "execution": "not_run", "acceptanceCriteriaIds": ["ac-regional-out-of-region"], "findingIds": ["f-submission-policy", "f-missing-tests"], "evidenceIds": ["ev-can-submit"], "given": "a regional admin of NORTH-DEMO", "when": "they submit for PH-201 (SOUTH-DEMO)", "then": "the submission is denied" },
+    { "id": "t-unknown-pharmacy", "title": "Unknown pharmacy fails closed", "kind": "negative", "status": "missing", "execution": "not_run", "acceptanceCriteriaIds": ["ac-fail-closed"], "findingIds": ["f-region-unknown"], "evidenceIds": ["ev-region-lookup"], "given": "a regional admin of NORTH-DEMO", "when": "they submit for PH-999, which has no region", "then": "the submission is denied" },
+    { "id": "t-audit-delegation-contract", "title": "Audit event records delegation", "kind": "contract", "status": "missing", "execution": "not_run", "acceptanceCriteriaIds": ["ac-audit-delegation"], "findingIds": ["f-audit-contract", "f-audit-writer"], "evidenceIds": ["ev-audit-contract", "ev-audit-writer"], "given": "a delegated submission audit event", "when": "it is written and read back", "then": "actor, target pharmacy and the delegation flag are preserved" },
+    { "id": "t-delegated-submit-integration", "title": "Delegated submission end to end", "kind": "integration", "status": "missing", "execution": "not_run", "acceptanceCriteriaIds": ["ac-regional-in-region", "ac-audit-delegation"], "findingIds": ["f-submit-handler", "f-missing-tests"], "evidenceIds": ["ev-submit-request"], "given": "a draft at PH-102 and a NORTH-DEMO regional admin homed at PH-101", "when": "the admin submits it", "then": "status is SUBMITTED, audit flags delegation and one RequestSubmitted event is published" },
+    { "id": "t-selector-regional-targets", "title": "Selector offers in-region pharmacies", "kind": "ui", "status": "missing", "execution": "not_run", "acceptanceCriteriaIds": ["ac-regional-in-region"], "findingIds": ["f-selector-scope"], "evidenceIds": ["ev-pharmacy-selector"], "given": "a NORTH-DEMO regional admin", "when": "the submission target selector opens", "then": "PH-101 and PH-102 are listed and SOUTH-DEMO pharmacies are not" },
+    { "id": "t-editor-denial-message", "title": "Editor denial message describes allowed scope", "kind": "ui", "status": "needs_update", "execution": "not_run", "acceptanceCriteriaIds": ["ac-regional-out-of-region"], "findingIds": ["f-surface-outcome"], "evidenceIds": ["ev-request-editor"], "given": "a regional admin submitting outside the region", "when": "the API returns 403", "then": "the message names the assigned region instead of the home pharmacy" },
+    { "id": "t-notification-regression", "title": "Delegated submission notifies the target pharmacy", "kind": "integration", "status": "missing", "execution": "not_run", "acceptanceCriteriaIds": ["ac-target-routing"], "findingIds": ["f-notification"], "evidenceIds": ["ev-route-notification"], "given": "a delegated submission for PH-102 by an actor homed at PH-101", "when": "the notification is routed", "then": "PH-102 is notified and PH-101 is not" },
+    { "id": "t-reporting-regression", "title": "Delegated submission counted under the target pharmacy", "kind": "integration", "status": "missing", "execution": "not_run", "acceptanceCriteriaIds": ["ac-target-routing"], "findingIds": ["f-reporting"], "evidenceIds": ["ev-aggregate-requests"], "given": "a delegated submission for PH-102", "when": "the regional report is aggregated", "then": "it is counted under PH-102 in NORTH-DEMO" }
+  ],
+  "behavior": [
+    { "id": "b-employee-own", "scenario": "Standard employee · home PH-101 → target PH-101 · own pharmacy · DRAFT", "baseline": "Allowed — target is the home pharmacy", "baselineSource": "documented", "proposed": "Allowed — unchanged", "proposedSource": "acceptance_criteria", "acceptanceCriteriaIds": ["ac-employee-own"], "evidenceIds": ["ev-can-submit"] },
+    { "id": "b-employee-other", "scenario": "Standard employee · home PH-101 → target PH-102 · same region · DRAFT", "baseline": "Denied — target is not the home pharmacy", "baselineSource": "documented", "proposed": "Denied — unchanged", "proposedSource": "acceptance_criteria", "acceptanceCriteriaIds": ["ac-employee-other"], "evidenceIds": ["ev-can-submit"] },
+    { "id": "b-regional-own", "scenario": "Regional admin (NORTH-DEMO) · home PH-101 → target PH-101 · own pharmacy · DRAFT", "baseline": "Allowed — target is the home pharmacy", "baselineSource": "documented", "proposed": "Allowed — unchanged", "proposedSource": "acceptance_criteria", "acceptanceCriteriaIds": ["ac-regional-own"], "evidenceIds": ["ev-can-submit"] },
+    { "id": "b-regional-in-region", "scenario": "Regional admin (NORTH-DEMO) · home PH-101 → target PH-102 · same region · DRAFT", "baseline": "Denied — canSubmitRequest requires the home pharmacy", "baselineSource": "documented", "proposed": "Allowed — target is within the assigned region", "proposedSource": "acceptance_criteria", "acceptanceCriteriaIds": ["ac-regional-in-region"], "evidenceIds": ["ev-can-submit", "ev-br02"] },
+    { "id": "b-regional-out-of-region", "scenario": "Regional admin (NORTH-DEMO) · home PH-101 → target PH-201 · other region · DRAFT", "baseline": "Denied — target is not the home pharmacy", "baselineSource": "documented", "proposed": "Denied — target is outside the assigned region", "proposedSource": "acceptance_criteria", "acceptanceCriteriaIds": ["ac-regional-out-of-region"], "evidenceIds": ["ev-can-submit"] },
+    { "id": "b-non-draft", "scenario": "Regional admin (NORTH-DEMO) · home PH-101 → target PH-102 · same region · SUBMITTED", "baseline": "Rejected — only drafts can be submitted", "baselineSource": "documented", "proposed": "Rejected — unchanged transition rule", "proposedSource": "acceptance_criteria", "acceptanceCriteriaIds": ["ac-non-draft"], "evidenceIds": ["ev-submit-request"] },
+    { "id": "b-unknown-pharmacy", "scenario": "Regional admin (NORTH-DEMO) · home PH-101 → target PH-999 · region unresolved · DRAFT", "baseline": "Denied — target is not the home pharmacy", "baselineSource": "documented", "proposed": "Denied — fail closed when the region is unknown", "proposedSource": "acceptance_criteria", "acceptanceCriteriaIds": ["ac-fail-closed"], "evidenceIds": ["ev-region-lookup"] },
+    { "id": "b-verify-audit", "scenario": "Audit · delegated submission by PH-101 actor for PH-102", "baseline": "No delegation flag — contract has actorId and targetPharmacyId only", "baselineSource": "documented", "proposed": "Delegation flagged — actor, target and delegation recorded", "proposedSource": "acceptance_criteria", "acceptanceCriteriaIds": ["ac-audit-delegation"], "evidenceIds": ["ev-audit-contract", "ev-audit-writer"] },
+    { "id": "b-verify-notification", "scenario": "Notification · delegated submission for PH-102", "baseline": "Routed to target — routeNotification uses targetPharmacyId", "baselineSource": "documented", "proposed": "Routed to target — unchanged, regression test required", "proposedSource": "acceptance_criteria", "acceptanceCriteriaIds": ["ac-target-routing"], "evidenceIds": ["ev-route-notification"] },
+    { "id": "b-verify-reporting", "scenario": "Reporting · delegated submission for PH-102", "baseline": "Counted under target — aggregateRequests groups by targetPharmacyId", "baselineSource": "documented", "proposed": "Counted under target — unchanged, regression test required", "proposedSource": "acceptance_criteria", "acceptanceCriteriaIds": ["ac-target-routing"], "evidenceIds": ["ev-aggregate-requests"] }
+  ],
+  "plan": [
+    { "id": "p-confirm-region-contract", "title": "Establish expected behavior and confirm the region lookup contract", "description": "Pin down how regionOf reports an unknown pharmacy so the new policy can fail closed.", "dependsOn": [], "findingIds": ["f-region-unknown"], "candidateFiles": ["services/pharmacy-directory/regionLookup.ts"], "testIds": ["t-unknown-pharmacy"] },
+    { "id": "p-extend-policy", "title": "Extend and test the server-side submission policy", "description": "Allow regional administrators to submit within their assigned region, with cross-region and unknown-region negative cases.", "dependsOn": ["p-confirm-region-contract"], "findingIds": ["f-submission-policy", "f-missing-tests"], "candidateFiles": ["services/identity-access/permissions.ts", "tests/identity-access/permissions.test.ts"], "testIds": ["t-regional-own", "t-regional-in-region", "t-regional-out-of-region"] },
+    { "id": "p-audit-delegation", "title": "Add delegation to the audit contract and persistence", "description": "Add an optional delegation attribute and persist it, keeping existing producers compatible.", "dependsOn": ["p-confirm-region-contract"], "findingIds": ["f-audit-contract", "f-audit-writer"], "candidateFiles": ["shared/contracts/audit.ts", "services/audit-service/writeAuditEvent.ts"], "testIds": ["t-audit-delegation-contract"] },
+    { "id": "p-integrate-submit", "title": "Integrate into the submission path and verify side effects", "description": "Populate delegation in submitRequest and confirm authorization still precedes audit and event publishing.", "dependsOn": ["p-extend-policy", "p-audit-delegation"], "findingIds": ["f-submit-handler"], "candidateFiles": ["services/request-service/submitRequest.ts"], "testIds": ["t-delegated-submit-integration"] },
+    { "id": "p-align-ui", "title": "Align UI selection and messaging with the allowed scope", "description": "Offer in-region pharmacies in the selector and update the denial message; the server stays authoritative.", "dependsOn": ["p-extend-policy"], "findingIds": ["f-selector-scope", "f-surface-outcome"], "candidateFiles": ["pharmacy-portal-demo/components/PharmacySelector.tsx", "pharmacy-portal-demo/components/RequestEditor.tsx"], "testIds": ["t-selector-regional-targets", "t-editor-denial-message"] },
+    { "id": "p-regressions", "title": "Add notification and reporting regression scenarios", "description": "Prove delegated submissions still route and aggregate by target pharmacy, then run the integration suite.", "dependsOn": ["p-integrate-submit"], "findingIds": ["f-notification", "f-reporting"], "candidateFiles": ["tests/notification-service/routeNotification.test.ts", "tests/reporting-service/aggregateRequests.test.ts"], "testIds": ["t-notification-regression", "t-reporting-regression"] }
+  ],
+  "events": [
+    { "id": "evt-00", "runId": "run-cvs-demo-2841-fixture", "sequence": 0, "stage": "Repository indexed", "status": "completed", "message": "Indexed the synthetic Pharmacy Operations Portal snapshot (recorded fixture).", "evidenceIds": [] },
+    { "id": "evt-01", "runId": "run-cvs-demo-2841-fixture", "sequence": 1, "stage": "Requirement interpreted", "status": "completed", "message": "Mapped the change request to BR-02 (submission scope) and BR-06 (audit record).", "evidenceIds": ["ev-br02", "ev-br06"] },
+    { "id": "evt-02", "runId": "run-cvs-demo-2841-fixture", "sequence": 2, "stage": "Candidate symbols found", "status": "progress", "message": "Located canSubmitRequest, canViewPharmacy and the PharmacySelector filter.", "evidenceIds": ["ev-can-submit", "ev-can-view", "ev-pharmacy-selector"] },
+    { "id": "evt-03", "runId": "run-cvs-demo-2841-fixture", "sequence": 3, "stage": "Candidate symbols found", "status": "completed", "message": "Located the AuditEvent contract and regionOf lookup.", "evidenceIds": ["ev-audit-contract", "ev-region-lookup"] },
+    { "id": "evt-04", "runId": "run-cvs-demo-2841-fixture", "sequence": 4, "stage": "Dependency traversal", "status": "progress", "message": "Walked policy consumers: submitRequest, the submit endpoint and RequestEditor.", "evidenceIds": ["ev-submit-request", "ev-request-controller", "ev-request-editor"] },
+    { "id": "evt-05", "runId": "run-cvs-demo-2841-fixture", "sequence": 5, "stage": "Dependency traversal", "status": "completed", "message": "Walked contract dependencies: writeAuditEvent and the RequestSubmitted event.", "evidenceIds": ["ev-audit-writer", "ev-submitted-event"] },
+    { "id": "evt-06", "runId": "run-cvs-demo-2841-fixture", "sequence": 6, "stage": "Business rules correlated", "status": "completed", "message": "Notification and reporting consumers already key on the target pharmacy; marked for verification.", "evidenceIds": ["ev-route-notification", "ev-aggregate-requests"] },
+    { "id": "evt-07", "runId": "run-cvs-demo-2841-fixture", "sequence": 7, "stage": "Tests inspected", "status": "completed", "message": "Found employee-scope tests only; no regional delegated submission coverage. Tests were discovered, not run.", "evidenceIds": ["ev-permissions-test", "ev-submit-request-test"] },
+    { "id": "evt-08", "runId": "run-cvs-demo-2841-fixture", "sequence": 8, "stage": "Findings validated", "status": "completed", "message": "Findings, paths and plan passed contract validation.", "evidenceIds": [] },
+    { "id": "evt-09", "runId": "run-cvs-demo-2841-fixture", "sequence": 9, "stage": "Report generated", "status": "completed", "message": "Recorded report ready for replay.", "evidenceIds": [] }
+  ],
+  "assumptions": [
+    "Regions are assigned per regional administrator and resolved from the target pharmacy through the pharmacy directory.",
+    "The server remains the authorization boundary (BR-08); UI changes are convenience only."
+  ],
+  "limitations": [
+    "Hand-authored synthetic fixture replayed for the demo. No agent or live CHIRON run produced it.",
+    "Evidence excerpts are provisional until the seeded demo-target code exists and are reconciled by the fixture quality check.",
+    "No tests were executed; test status comes from static discovery only.",
+    "Baseline behavior is documented from the business rules and fixture code, not executed."
+  ],
+  "validationWarnings": []
+}

@@ -1,0 +1,542 @@
+{
+  "$comment": "Declared architecture links that imports cannot show (events, HTTP, rule enforcement, test coverage). Paths are relative to this file. Checked by scripts/check-demo-manifest.ts.",
+  "version": 1,
+  "rules": [
+    {
+      "id": "BR-01",
+      "summary": "Standard employee views and submits for their assigned pharmacy only."
+    },
+    {
+      "id": "BR-02",
+      "summary": "Regional administrator views across their region; submits only for their own pharmacy."
+    },
+    {
+      "id": "BR-03",
+      "summary": "No access to pharmacies outside the authorized scope."
+    },
+    {
+      "id": "BR-04",
+      "summary": "Drafts are editable; submitted requests are not editable in the draft editor."
+    },
+    {
+      "id": "BR-05",
+      "summary": "Submissions emit RequestSubmitted; notifications route to the target pharmacy."
+    },
+    {
+      "id": "BR-06",
+      "summary": "Submissions record actor, target pharmacy and action; no separate on-behalf attribute."
+    },
+    {
+      "id": "BR-07",
+      "summary": "Regional reports group submitted requests by target pharmacy and region."
+    },
+    {
+      "id": "BR-08",
+      "summary": "The server is authoritative for authorization; UI visibility is not a security boundary."
+    }
+  ],
+  "entries": [
+    {
+      "id": "m-pub-request-submitted",
+      "relation": "publishes",
+      "provenance": "declared",
+      "from": {
+        "file": "services/request-service/submitRequest.ts",
+        "symbol": "submitRequest"
+      },
+      "to": {
+        "file": "shared/contracts/events.ts",
+        "symbol": "RequestSubmittedEvent"
+      },
+      "note": "Published on the in-process event bus after status update and audit."
+    },
+    {
+      "id": "m-con-notification",
+      "relation": "consumes",
+      "provenance": "declared",
+      "from": {
+        "file": "services/notification-service/routeNotification.ts",
+        "symbol": "subscribeNotificationRouter"
+      },
+      "to": {
+        "file": "shared/contracts/events.ts",
+        "symbol": "RequestSubmittedEvent"
+      },
+      "note": "Routes to the target pharmacy inbox."
+    },
+    {
+      "id": "m-con-reporting",
+      "relation": "consumes",
+      "provenance": "declared",
+      "from": {
+        "file": "services/reporting-service/aggregateRequests.ts",
+        "symbol": "subscribeReportingProjection"
+      },
+      "to": {
+        "file": "shared/contracts/events.ts",
+        "symbol": "RequestSubmittedEvent"
+      },
+      "note": "Records a reporting fact keyed by target pharmacy."
+    },
+    {
+      "id": "m-api-client-submit",
+      "relation": "uses_api",
+      "provenance": "declared",
+      "from": {
+        "file": "apps/pharmacy-portal-demo/api/requestsClient.ts",
+        "symbol": "submitRequestApi"
+      },
+      "to": {
+        "file": "shared/contracts/api.ts",
+        "symbol": "SUBMIT_REQUEST_ROUTE"
+      },
+      "note": "HTTP POST /api/requests/:requestId/submit"
+    },
+    {
+      "id": "m-api-controller-submit",
+      "relation": "implements",
+      "provenance": "declared",
+      "from": {
+        "file": "apps/pharmacy-api-demo/requestController.ts",
+        "symbol": "handleSubmitRequest"
+      },
+      "to": {
+        "file": "shared/contracts/api.ts",
+        "symbol": "SUBMIT_REQUEST_ROUTE"
+      },
+      "note": "Gateway handler for POST /api/requests/:requestId/submit"
+    },
+    {
+      "id": "m-enf-AuditEvent-BR-06",
+      "relation": "enforces",
+      "provenance": "declared",
+      "from": {
+        "file": "shared/contracts/audit.ts",
+        "symbol": "AuditEvent"
+      },
+      "to": {
+        "rule": "BR-06"
+      }
+    },
+    {
+      "id": "m-enf-RequestSubmittedEvent-BR-05",
+      "relation": "enforces",
+      "provenance": "declared",
+      "from": {
+        "file": "shared/contracts/events.ts",
+        "symbol": "RequestSubmittedEvent"
+      },
+      "to": {
+        "rule": "BR-05"
+      }
+    },
+    {
+      "id": "m-enf-resolvePharmacyRegion-BR-03",
+      "relation": "enforces",
+      "provenance": "declared",
+      "from": {
+        "file": "services/pharmacy-directory/regionLookup.ts",
+        "symbol": "resolvePharmacyRegion"
+      },
+      "to": {
+        "rule": "BR-03"
+      }
+    },
+    {
+      "id": "m-enf-canViewPharmacy-BR-01",
+      "relation": "enforces",
+      "provenance": "declared",
+      "from": {
+        "file": "services/identity-access/permissions.ts",
+        "symbol": "canViewPharmacy"
+      },
+      "to": {
+        "rule": "BR-01"
+      }
+    },
+    {
+      "id": "m-enf-canViewPharmacy-BR-02",
+      "relation": "enforces",
+      "provenance": "declared",
+      "from": {
+        "file": "services/identity-access/permissions.ts",
+        "symbol": "canViewPharmacy"
+      },
+      "to": {
+        "rule": "BR-02"
+      }
+    },
+    {
+      "id": "m-enf-canViewPharmacy-BR-03",
+      "relation": "enforces",
+      "provenance": "declared",
+      "from": {
+        "file": "services/identity-access/permissions.ts",
+        "symbol": "canViewPharmacy"
+      },
+      "to": {
+        "rule": "BR-03"
+      }
+    },
+    {
+      "id": "m-enf-canSubmitRequest-BR-01",
+      "relation": "enforces",
+      "provenance": "declared",
+      "from": {
+        "file": "services/identity-access/permissions.ts",
+        "symbol": "canSubmitRequest"
+      },
+      "to": {
+        "rule": "BR-01"
+      }
+    },
+    {
+      "id": "m-enf-canSubmitRequest-BR-02",
+      "relation": "enforces",
+      "provenance": "declared",
+      "from": {
+        "file": "services/identity-access/permissions.ts",
+        "symbol": "canSubmitRequest"
+      },
+      "to": {
+        "rule": "BR-02"
+      }
+    },
+    {
+      "id": "m-enf-canSubmitRequest-BR-03",
+      "relation": "enforces",
+      "provenance": "declared",
+      "from": {
+        "file": "services/identity-access/permissions.ts",
+        "symbol": "canSubmitRequest"
+      },
+      "to": {
+        "rule": "BR-03"
+      }
+    },
+    {
+      "id": "m-enf-isSubmittable-BR-04",
+      "relation": "enforces",
+      "provenance": "declared",
+      "from": {
+        "file": "services/request-service/requestPolicy.ts",
+        "symbol": "isSubmittable"
+      },
+      "to": {
+        "rule": "BR-04"
+      }
+    },
+    {
+      "id": "m-enf-isEditableDraft-BR-04",
+      "relation": "enforces",
+      "provenance": "declared",
+      "from": {
+        "file": "services/request-service/requestPolicy.ts",
+        "symbol": "isEditableDraft"
+      },
+      "to": {
+        "rule": "BR-04"
+      }
+    },
+    {
+      "id": "m-enf-submitRequest-BR-04",
+      "relation": "enforces",
+      "provenance": "declared",
+      "from": {
+        "file": "services/request-service/submitRequest.ts",
+        "symbol": "submitRequest"
+      },
+      "to": {
+        "rule": "BR-04"
+      }
+    },
+    {
+      "id": "m-enf-submitRequest-BR-05",
+      "relation": "enforces",
+      "provenance": "declared",
+      "from": {
+        "file": "services/request-service/submitRequest.ts",
+        "symbol": "submitRequest"
+      },
+      "to": {
+        "rule": "BR-05"
+      }
+    },
+    {
+      "id": "m-enf-submitRequest-BR-06",
+      "relation": "enforces",
+      "provenance": "declared",
+      "from": {
+        "file": "services/request-service/submitRequest.ts",
+        "symbol": "submitRequest"
+      },
+      "to": {
+        "rule": "BR-06"
+      }
+    },
+    {
+      "id": "m-enf-submitRequest-BR-08",
+      "relation": "enforces",
+      "provenance": "declared",
+      "from": {
+        "file": "services/request-service/submitRequest.ts",
+        "symbol": "submitRequest"
+      },
+      "to": {
+        "rule": "BR-08"
+      }
+    },
+    {
+      "id": "m-enf-toAuditRecord-BR-06",
+      "relation": "enforces",
+      "provenance": "declared",
+      "from": {
+        "file": "services/audit-service/writeAuditEvent.ts",
+        "symbol": "toAuditRecord"
+      },
+      "to": {
+        "rule": "BR-06"
+      }
+    },
+    {
+      "id": "m-enf-createAuditWriter-BR-06",
+      "relation": "enforces",
+      "provenance": "declared",
+      "from": {
+        "file": "services/audit-service/writeAuditEvent.ts",
+        "symbol": "createAuditWriter"
+      },
+      "to": {
+        "rule": "BR-06"
+      }
+    },
+    {
+      "id": "m-enf-routeNotification-BR-05",
+      "relation": "enforces",
+      "provenance": "declared",
+      "from": {
+        "file": "services/notification-service/routeNotification.ts",
+        "symbol": "routeNotification"
+      },
+      "to": {
+        "rule": "BR-05"
+      }
+    },
+    {
+      "id": "m-enf-aggregateRequests-BR-07",
+      "relation": "enforces",
+      "provenance": "declared",
+      "from": {
+        "file": "services/reporting-service/aggregateRequests.ts",
+        "symbol": "aggregateRequests"
+      },
+      "to": {
+        "rule": "BR-07"
+      }
+    },
+    {
+      "id": "m-enf-resolveActor-BR-08",
+      "relation": "enforces",
+      "provenance": "declared",
+      "from": {
+        "file": "apps/pharmacy-api-demo/authMiddleware.ts",
+        "symbol": "resolveActor"
+      },
+      "to": {
+        "rule": "BR-08"
+      }
+    },
+    {
+      "id": "m-enf-handleSubmitRequest-BR-08",
+      "relation": "enforces",
+      "provenance": "declared",
+      "from": {
+        "file": "apps/pharmacy-api-demo/requestController.ts",
+        "symbol": "handleSubmitRequest"
+      },
+      "to": {
+        "rule": "BR-08"
+      }
+    },
+    {
+      "id": "m-enf-selectableSubmissionTargets-BR-01",
+      "relation": "enforces",
+      "provenance": "declared",
+      "from": {
+        "file": "apps/pharmacy-portal-demo/components/PharmacySelector.tsx",
+        "symbol": "selectableSubmissionTargets"
+      },
+      "to": {
+        "rule": "BR-01"
+      }
+    },
+    {
+      "id": "m-enf-selectableSubmissionTargets-BR-02",
+      "relation": "enforces",
+      "provenance": "declared",
+      "from": {
+        "file": "apps/pharmacy-portal-demo/components/PharmacySelector.tsx",
+        "symbol": "selectableSubmissionTargets"
+      },
+      "to": {
+        "rule": "BR-02"
+      }
+    },
+    {
+      "id": "m-enf-selectableSubmissionTargets-BR-08",
+      "relation": "enforces",
+      "provenance": "declared",
+      "from": {
+        "file": "apps/pharmacy-portal-demo/components/PharmacySelector.tsx",
+        "symbol": "selectableSubmissionTargets"
+      },
+      "to": {
+        "rule": "BR-08"
+      }
+    },
+    {
+      "id": "m-enf-RequestEditor-BR-04",
+      "relation": "enforces",
+      "provenance": "declared",
+      "from": {
+        "file": "apps/pharmacy-portal-demo/components/RequestEditor.tsx",
+        "symbol": "RequestEditor"
+      },
+      "to": {
+        "rule": "BR-04"
+      }
+    },
+    {
+      "id": "m-enf-RequestEditor-BR-08",
+      "relation": "enforces",
+      "provenance": "declared",
+      "from": {
+        "file": "apps/pharmacy-portal-demo/components/RequestEditor.tsx",
+        "symbol": "RequestEditor"
+      },
+      "to": {
+        "rule": "BR-08"
+      }
+    },
+    {
+      "id": "m-cov-permissions-canSubmitRequest",
+      "relation": "covers",
+      "provenance": "declared",
+      "from": {
+        "file": "tests/identity-access/permissions.test.ts"
+      },
+      "to": {
+        "file": "services/identity-access/permissions.ts",
+        "symbol": "canSubmitRequest"
+      }
+    },
+    {
+      "id": "m-cov-permissions-canViewPharmacy",
+      "relation": "covers",
+      "provenance": "declared",
+      "from": {
+        "file": "tests/identity-access/permissions.test.ts"
+      },
+      "to": {
+        "file": "services/identity-access/permissions.ts",
+        "symbol": "canViewPharmacy"
+      }
+    },
+    {
+      "id": "m-cov-submitRequest-submitRequest",
+      "relation": "covers",
+      "provenance": "declared",
+      "from": {
+        "file": "tests/request-service/submitRequest.test.ts"
+      },
+      "to": {
+        "file": "services/request-service/submitRequest.ts",
+        "symbol": "submitRequest"
+      }
+    },
+    {
+      "id": "m-cov-routeNotification-routeNotification",
+      "relation": "covers",
+      "provenance": "declared",
+      "from": {
+        "file": "tests/notification-service/routeNotification.test.ts"
+      },
+      "to": {
+        "file": "services/notification-service/routeNotification.ts",
+        "symbol": "routeNotification"
+      }
+    },
+    {
+      "id": "m-cov-routeNotification-subscribeNotificationRouter",
+      "relation": "covers",
+      "provenance": "declared",
+      "from": {
+        "file": "tests/notification-service/routeNotification.test.ts"
+      },
+      "to": {
+        "file": "services/notification-service/routeNotification.ts",
+        "symbol": "subscribeNotificationRouter"
+      }
+    },
+    {
+      "id": "m-cov-aggregateRequests-aggregateRequests",
+      "relation": "covers",
+      "provenance": "declared",
+      "from": {
+        "file": "tests/reporting-service/aggregateRequests.test.ts"
+      },
+      "to": {
+        "file": "services/reporting-service/aggregateRequests.ts",
+        "symbol": "aggregateRequests"
+      }
+    },
+    {
+      "id": "m-cov-aggregateRequests-subscribeReportingProjection",
+      "relation": "covers",
+      "provenance": "declared",
+      "from": {
+        "file": "tests/reporting-service/aggregateRequests.test.ts"
+      },
+      "to": {
+        "file": "services/reporting-service/aggregateRequests.ts",
+        "symbol": "subscribeReportingProjection"
+      }
+    },
+    {
+      "id": "m-cov-RequestList-RequestList",
+      "relation": "covers",
+      "provenance": "declared",
+      "from": {
+        "file": "tests/portal/RequestList.test.tsx"
+      },
+      "to": {
+        "file": "apps/pharmacy-portal-demo/components/RequestList.tsx",
+        "symbol": "RequestList"
+      }
+    },
+    {
+      "id": "m-cov-PharmacySelector-PharmacySelector",
+      "relation": "covers",
+      "provenance": "declared",
+      "from": {
+        "file": "tests/portal/PharmacySelector.test.tsx"
+      },
+      "to": {
+        "file": "apps/pharmacy-portal-demo/components/PharmacySelector.tsx",
+        "symbol": "PharmacySelector"
+      }
+    },
+    {
+      "id": "m-cov-PharmacySelector-selectableSubmissionTargets",
+      "relation": "covers",
+      "provenance": "declared",
+      "from": {
+        "file": "tests/portal/PharmacySelector.test.tsx"
+      },
+      "to": {
+        "file": "apps/pharmacy-portal-demo/components/PharmacySelector.tsx",
+        "symbol": "selectableSubmissionTargets"
+      }
+    }
+  ]
+}

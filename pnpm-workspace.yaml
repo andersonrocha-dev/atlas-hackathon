@@ -1,0 +1,7 @@
+packages:
+  - apps/*
+  - packages/*
+  - demo-target
+  - scripts
+allowBuilds:
+  esbuild: false

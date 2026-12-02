@@ -1,0 +1,1024 @@
+{
+  "schemaVersion": 1,
+  "datasetId": "pharmacy-portal-demo",
+  "synthetic": true,
+  "syntheticTimestamps": true,
+  "notice": "SYNTHETIC demo data for the fictional Pharmacy Operations Portal. All identifiers, names, timestamps and volumes are invented. It does not describe CVS operations, people, pharmacies or policy, and contains no personal or health data.",
+  "seed": 2841,
+  "regions": [
+    {
+      "id": "NORTH-DEMO",
+      "name": "North Demo Region",
+      "synthetic": true
+    },
+    {
+      "id": "SOUTH-DEMO",
+      "name": "South Demo Region",
+      "synthetic": true
+    }
+  ],
+  "pharmacies": [
+    {
+      "id": "PH-101",
+      "name": "Demo Pharmacy 101",
+      "regionId": "NORTH-DEMO",
+      "synthetic": true
+    },
+    {
+      "id": "PH-102",
+      "name": "Demo Pharmacy 102",
+      "regionId": "NORTH-DEMO",
+      "synthetic": true
+    },
+    {
+      "id": "PH-201",
+      "name": "Demo Pharmacy 201",
+      "regionId": "SOUTH-DEMO",
+      "synthetic": true
+    },
+    {
+      "id": "PH-202",
+      "name": "Demo Pharmacy 202",
+      "regionId": "SOUTH-DEMO",
+      "synthetic": true
+    }
+  ],
+  "users": [
+    {
+      "userId": "U-EMP-101",
+      "displayName": "Demo Employee 101",
+      "role": "EMPLOYEE",
+      "homePharmacyId": "PH-101",
+      "personas": [
+        "standard-employee"
+      ],
+      "synthetic": true
+    },
+    {
+      "userId": "U-EMP-102",
+      "displayName": "Demo Employee 102",
+      "role": "EMPLOYEE",
+      "homePharmacyId": "PH-102",
+      "personas": [
+        "standard-employee"
+      ],
+      "synthetic": true
+    },
+    {
+      "userId": "U-EMP-201",
+      "displayName": "Demo Employee 201",
+      "role": "EMPLOYEE",
+      "homePharmacyId": "PH-201",
+      "personas": [
+        "standard-employee"
+      ],
+      "synthetic": true
+    },
+    {
+      "userId": "U-RADM-NORTH",
+      "displayName": "Demo Regional Admin North",
+      "role": "REGIONAL_ADMIN",
+      "homePharmacyId": "PH-101",
+      "assignedRegionId": "NORTH-DEMO",
+      "personas": [
+        "regional-admin",
+        "unrelated-region-user:SOUTH-DEMO"
+      ],
+      "synthetic": true
+    },
+    {
+      "userId": "U-RADM-SOUTH",
+      "displayName": "Demo Regional Admin South",
+      "role": "REGIONAL_ADMIN",
+      "homePharmacyId": "PH-201",
+      "assignedRegionId": "SOUTH-DEMO",
+      "personas": [
+        "regional-admin",
+        "unrelated-region-user:NORTH-DEMO"
+      ],
+      "synthetic": true
+    }
+  ],
+  "requests": [
+    {
+      "id": "REQ-0101",
+      "title": "Replace worn entrance mat",
+      "category": "FACILITY_MAINTENANCE",
+      "targetPharmacyId": "PH-201",
+      "createdBy": "U-EMP-201",
+      "status": "APPROVED",
+      "submittedBy": "U-EMP-201",
+      "submittedAt": "2026-07-02T10:50:00.000Z",
+      "origin": "historical",
+      "synthetic": true
+    },
+    {
+      "id": "REQ-0102",
+      "title": "Fix flickering ceiling light",
+      "category": "FACILITY_MAINTENANCE",
+      "targetPharmacyId": "PH-201",
+      "createdBy": "U-EMP-201",
+      "status": "APPROVED",
+      "submittedBy": "U-EMP-201",
+      "submittedAt": "2026-07-05T14:05:00.000Z",
+      "origin": "historical",
+      "synthetic": true
+    },
+    {
+      "id": "REQ-0103",
+      "title": "Restock receipt paper rolls",
+      "category": "SUPPLY_ORDER",
+      "targetPharmacyId": "PH-101",
+      "createdBy": "U-RADM-NORTH",
+      "status": "APPROVED",
+      "submittedBy": "U-RADM-NORTH",
+      "submittedAt": "2026-07-17T11:15:00.000Z",
+      "origin": "historical",
+      "synthetic": true
+    },
+    {
+      "id": "REQ-0104",
+      "title": "Add cover for training day",
+      "category": "STAFFING_CHANGE",
+      "targetPharmacyId": "PH-102",
+      "createdBy": "U-EMP-102",
+      "status": "APPROVED",
+      "submittedBy": "U-EMP-102",
+      "submittedAt": "2026-07-19T10:10:00.000Z",
+      "origin": "historical",
+      "synthetic": true
+    },
+    {
+      "id": "REQ-0105",
+      "title": "Service front door sensor",
+      "category": "FACILITY_MAINTENANCE",
+      "targetPharmacyId": "PH-201",
+      "createdBy": "U-EMP-201",
+      "status": "APPROVED",
+      "submittedBy": "U-EMP-201",
+      "submittedAt": "2026-07-21T09:05:00.000Z",
+      "origin": "historical",
+      "synthetic": true
+    },
+    {
+      "id": "REQ-0106",
+      "title": "Fix flickering ceiling light",
+      "category": "FACILITY_MAINTENANCE",
+      "targetPharmacyId": "PH-102",
+      "createdBy": "U-EMP-102",
+      "status": "APPROVED",
+      "submittedBy": "U-EMP-102",
+      "submittedAt": "2026-07-21T14:55:00.000Z",
+      "origin": "historical",
+      "synthetic": true
+    },
+    {
+      "id": "REQ-0107",
+      "title": "Restock receipt paper rolls",
+      "category": "SUPPLY_ORDER",
+      "targetPharmacyId": "PH-102",
+      "createdBy": "U-EMP-102",
+      "status": "APPROVED",
+      "submittedBy": "U-EMP-102",
+      "submittedAt": "2026-07-23T10:45:00.000Z",
+      "origin": "historical",
+      "synthetic": true
+    },
+    {
+      "id": "REQ-0108",
+      "title": "Swap Saturday opening shift",
+      "category": "STAFFING_CHANGE",
+      "targetPharmacyId": "PH-201",
+      "createdBy": "U-RADM-SOUTH",
+      "status": "APPROVED",
+      "submittedBy": "U-RADM-SOUTH",
+      "submittedAt": "2026-08-01T13:05:00.000Z",
+      "origin": "historical",
+      "synthetic": true
+    },
+    {
+      "id": "REQ-0109",
+      "title": "Add cover for training day",
+      "category": "STAFFING_CHANGE",
+      "targetPharmacyId": "PH-201",
+      "createdBy": "U-RADM-SOUTH",
+      "status": "APPROVED",
+      "submittedBy": "U-RADM-SOUTH",
+      "submittedAt": "2026-08-03T12:55:00.000Z",
+      "origin": "historical",
+      "synthetic": true
+    },
+    {
+      "id": "REQ-0110",
+      "title": "Update on-call rota",
+      "category": "STAFFING_CHANGE",
+      "targetPharmacyId": "PH-102",
+      "createdBy": "U-EMP-102",
+      "status": "APPROVED",
+      "submittedBy": "U-EMP-102",
+      "submittedAt": "2026-08-06T15:15:00.000Z",
+      "origin": "historical",
+      "synthetic": true
+    },
+    {
+      "id": "REQ-0111",
+      "title": "Restock receipt paper rolls",
+      "category": "SUPPLY_ORDER",
+      "targetPharmacyId": "PH-201",
+      "createdBy": "U-EMP-201",
+      "status": "APPROVED",
+      "submittedBy": "U-EMP-201",
+      "submittedAt": "2026-08-09T09:50:00.000Z",
+      "origin": "historical",
+      "synthetic": true
+    },
+    {
+      "id": "REQ-0112",
+      "title": "Swap Saturday opening shift",
+      "category": "STAFFING_CHANGE",
+      "targetPharmacyId": "PH-201",
+      "createdBy": "U-RADM-SOUTH",
+      "status": "APPROVED",
+      "submittedBy": "U-RADM-SOUTH",
+      "submittedAt": "2026-08-09T13:00:00.000Z",
+      "origin": "historical",
+      "synthetic": true
+    },
+    {
+      "id": "REQ-0113",
+      "title": "Fix flickering ceiling light",
+      "category": "FACILITY_MAINTENANCE",
+      "targetPharmacyId": "PH-201",
+      "createdBy": "U-RADM-SOUTH",
+      "status": "APPROVED",
+      "submittedBy": "U-RADM-SOUTH",
+      "submittedAt": "2026-09-07T08:10:00.000Z",
+      "origin": "historical",
+      "synthetic": true
+    },
+    {
+      "id": "REQ-0114",
+      "title": "Adjust holiday shift coverage",
+      "category": "STAFFING_CHANGE",
+      "targetPharmacyId": "PH-101",
+      "createdBy": "U-EMP-101",
+      "status": "APPROVED",
+      "submittedBy": "U-EMP-101",
+      "submittedAt": "2026-09-11T16:20:00.000Z",
+      "origin": "historical",
+      "synthetic": true
+    },
+    {
+      "id": "REQ-0115",
+      "title": "Order storage bins for back office",
+      "category": "SUPPLY_ORDER",
+      "targetPharmacyId": "PH-102",
+      "createdBy": "U-EMP-102",
+      "status": "APPROVED",
+      "submittedBy": "U-EMP-102",
+      "submittedAt": "2026-09-21T10:35:00.000Z",
+      "origin": "historical",
+      "synthetic": true
+    },
+    {
+      "id": "REQ-0116",
+      "title": "Service front door sensor",
+      "category": "FACILITY_MAINTENANCE",
+      "targetPharmacyId": "PH-201",
+      "createdBy": "U-EMP-201",
+      "status": "APPROVED",
+      "submittedBy": "U-EMP-201",
+      "submittedAt": "2026-09-25T14:35:00.000Z",
+      "origin": "historical",
+      "synthetic": true
+    },
+    {
+      "id": "REQ-0117",
+      "title": "Restock receipt paper rolls",
+      "category": "SUPPLY_ORDER",
+      "targetPharmacyId": "PH-201",
+      "createdBy": "U-RADM-SOUTH",
+      "status": "APPROVED",
+      "submittedBy": "U-RADM-SOUTH",
+      "submittedAt": "2026-09-26T13:25:00.000Z",
+      "origin": "historical",
+      "synthetic": true
+    },
+    {
+      "id": "REQ-0118",
+      "title": "Replace label printer ribbons",
+      "category": "SUPPLY_ORDER",
+      "targetPharmacyId": "PH-101",
+      "createdBy": "U-EMP-101",
+      "status": "APPROVED",
+      "submittedBy": "U-EMP-101",
+      "submittedAt": "2026-09-26T13:40:00.000Z",
+      "origin": "historical",
+      "synthetic": true
+    },
+    {
+      "id": "REQ-0119",
+      "title": "Order storage bins for back office",
+      "category": "SUPPLY_ORDER",
+      "targetPharmacyId": "PH-201",
+      "createdBy": "U-RADM-SOUTH",
+      "status": "APPROVED",
+      "submittedBy": "U-RADM-SOUTH",
+      "submittedAt": "2026-10-01T10:05:00.000Z",
+      "origin": "historical",
+      "synthetic": true
+    },
+    {
+      "id": "REQ-0120",
+      "title": "Update on-call rota",
+      "category": "STAFFING_CHANGE",
+      "targetPharmacyId": "PH-201",
+      "createdBy": "U-RADM-SOUTH",
+      "status": "APPROVED",
+      "submittedBy": "U-RADM-SOUTH",
+      "submittedAt": "2026-10-01T16:10:00.000Z",
+      "origin": "historical",
+      "synthetic": true
+    },
+    {
+      "id": "REQ-0121",
+      "title": "Service front door sensor",
+      "category": "FACILITY_MAINTENANCE",
+      "targetPharmacyId": "PH-101",
+      "createdBy": "U-RADM-NORTH",
+      "status": "APPROVED",
+      "submittedBy": "U-RADM-NORTH",
+      "submittedAt": "2026-10-05T11:35:00.000Z",
+      "origin": "historical",
+      "synthetic": true
+    },
+    {
+      "id": "REQ-0122",
+      "title": "Replace label printer ribbons",
+      "category": "SUPPLY_ORDER",
+      "targetPharmacyId": "PH-201",
+      "createdBy": "U-EMP-201",
+      "status": "APPROVED",
+      "submittedBy": "U-EMP-201",
+      "submittedAt": "2026-10-16T15:55:00.000Z",
+      "origin": "historical",
+      "synthetic": true
+    },
+    {
+      "id": "REQ-0123",
+      "title": "Repair staff room sink",
+      "category": "FACILITY_MAINTENANCE",
+      "targetPharmacyId": "PH-102",
+      "createdBy": "U-EMP-102",
+      "status": "APPROVED",
+      "submittedBy": "U-EMP-102",
+      "submittedAt": "2026-10-22T14:25:00.000Z",
+      "origin": "historical",
+      "synthetic": true
+    },
+    {
+      "id": "REQ-0124",
+      "title": "Repair staff room sink",
+      "category": "FACILITY_MAINTENANCE",
+      "targetPharmacyId": "PH-201",
+      "createdBy": "U-RADM-SOUTH",
+      "status": "APPROVED",
+      "submittedBy": "U-RADM-SOUTH",
+      "submittedAt": "2026-10-24T15:35:00.000Z",
+      "origin": "historical",
+      "synthetic": true
+    },
+    {
+      "id": "REQ-1001",
+      "title": "Restock label printer supplies",
+      "category": "SUPPLY_ORDER",
+      "targetPharmacyId": "PH-101",
+      "createdBy": "U-EMP-101",
+      "status": "DRAFT",
+      "origin": "seed",
+      "synthetic": true
+    },
+    {
+      "id": "REQ-1002",
+      "title": "Adjust weekend staffing roster",
+      "category": "STAFFING_CHANGE",
+      "targetPharmacyId": "PH-102",
+      "createdBy": "U-EMP-102",
+      "status": "DRAFT",
+      "origin": "seed",
+      "synthetic": true
+    },
+    {
+      "id": "REQ-1003",
+      "title": "Repair stockroom door closer",
+      "category": "FACILITY_MAINTENANCE",
+      "targetPharmacyId": "PH-101",
+      "createdBy": "U-EMP-101",
+      "status": "SUBMITTED",
+      "submittedBy": "U-EMP-101",
+      "submittedAt": "2026-11-03T14:20:00.000Z",
+      "origin": "seed",
+      "synthetic": true
+    },
+    {
+      "id": "REQ-1004",
+      "title": "Order replacement shelving",
+      "category": "SUPPLY_ORDER",
+      "targetPharmacyId": "PH-201",
+      "createdBy": "U-EMP-201",
+      "status": "APPROVED",
+      "submittedBy": "U-EMP-201",
+      "submittedAt": "2026-10-21T09:05:00.000Z",
+      "origin": "seed",
+      "synthetic": true
+    },
+    {
+      "id": "REQ-1005",
+      "title": "Replace break room microwave",
+      "category": "FACILITY_MAINTENANCE",
+      "targetPharmacyId": "PH-202",
+      "createdBy": "U-RADM-SOUTH",
+      "status": "DRAFT",
+      "origin": "seed",
+      "synthetic": true
+    }
+  ],
+  "negativeIdentifiers": {
+    "pharmacies": [
+      {
+        "id": "PH-999",
+        "inDirectory": false,
+        "purpose": "Unknown pharmacy. Not in the directory; every check against it must fail closed (BR-03).",
+        "synthetic": true
+      }
+    ],
+    "requests": [
+      {
+        "id": "REQ-9001",
+        "targetPharmacyId": "PH-999",
+        "status": "DRAFT",
+        "inRepository": false,
+        "purpose": "Draft targeting the unknown pharmacy PH-999. Injected by tests only; submission must fail closed.",
+        "synthetic": true
+      }
+    ]
+  },
+  "auditEvents": [
+    {
+      "schemaVersion": 1,
+      "auditId": "AUD-H0001",
+      "action": "REQUEST_SUBMITTED",
+      "actorId": "U-EMP-201",
+      "targetPharmacyId": "PH-201",
+      "requestId": "REQ-0101",
+      "occurredAt": "2026-07-02T10:50:00.000Z",
+      "synthetic": true
+    },
+    {
+      "schemaVersion": 1,
+      "auditId": "AUD-H0002",
+      "action": "REQUEST_SUBMITTED",
+      "actorId": "U-EMP-201",
+      "targetPharmacyId": "PH-201",
+      "requestId": "REQ-0102",
+      "occurredAt": "2026-07-05T14:05:00.000Z",
+      "synthetic": true
+    },
+    {
+      "schemaVersion": 1,
+      "auditId": "AUD-H0003",
+      "action": "REQUEST_SUBMITTED",
+      "actorId": "U-RADM-NORTH",
+      "targetPharmacyId": "PH-101",
+      "requestId": "REQ-0103",
+      "occurredAt": "2026-07-17T11:15:00.000Z",
+      "synthetic": true
+    },
+    {
+      "schemaVersion": 1,
+      "auditId": "AUD-H0004",
+      "action": "REQUEST_SUBMITTED",
+      "actorId": "U-EMP-102",
+      "targetPharmacyId": "PH-102",
+      "requestId": "REQ-0104",
+      "occurredAt": "2026-07-19T10:10:00.000Z",
+      "synthetic": true
+    },
+    {
+      "schemaVersion": 1,
+      "auditId": "AUD-H0005",
+      "action": "REQUEST_SUBMITTED",
+      "actorId": "U-EMP-201",
+      "targetPharmacyId": "PH-201",
+      "requestId": "REQ-0105",
+      "occurredAt": "2026-07-21T09:05:00.000Z",
+      "synthetic": true
+    },
+    {
+      "schemaVersion": 1,
+      "auditId": "AUD-H0006",
+      "action": "REQUEST_SUBMITTED",
+      "actorId": "U-EMP-102",
+      "targetPharmacyId": "PH-102",
+      "requestId": "REQ-0106",
+      "occurredAt": "2026-07-21T14:55:00.000Z",
+      "synthetic": true
+    },
+    {
+      "schemaVersion": 1,
+      "auditId": "AUD-H0007",
+      "action": "REQUEST_SUBMITTED",
+      "actorId": "U-EMP-102",
+      "targetPharmacyId": "PH-102",
+      "requestId": "REQ-0107",
+      "occurredAt": "2026-07-23T10:45:00.000Z",
+      "synthetic": true
+    },
+    {
+      "schemaVersion": 1,
+      "auditId": "AUD-H0008",
+      "action": "REQUEST_SUBMITTED",
+      "actorId": "U-RADM-SOUTH",
+      "targetPharmacyId": "PH-201",
+      "requestId": "REQ-0108",
+      "occurredAt": "2026-08-01T13:05:00.000Z",
+      "synthetic": true
+    },
+    {
+      "schemaVersion": 1,
+      "auditId": "AUD-H0009",
+      "action": "REQUEST_SUBMITTED",
+      "actorId": "U-RADM-SOUTH",
+      "targetPharmacyId": "PH-201",
+      "requestId": "REQ-0109",
+      "occurredAt": "2026-08-03T12:55:00.000Z",
+      "synthetic": true
+    },
+    {
+      "schemaVersion": 1,
+      "auditId": "AUD-H0010",
+      "action": "REQUEST_SUBMITTED",
+      "actorId": "U-EMP-102",
+      "targetPharmacyId": "PH-102",
+      "requestId": "REQ-0110",
+      "occurredAt": "2026-08-06T15:15:00.000Z",
+      "synthetic": true
+    },
+    {
+      "schemaVersion": 1,
+      "auditId": "AUD-H0011",
+      "action": "REQUEST_SUBMITTED",
+      "actorId": "U-EMP-201",
+      "targetPharmacyId": "PH-201",
+      "requestId": "REQ-0111",
+      "occurredAt": "2026-08-09T09:50:00.000Z",
+      "synthetic": true
+    },
+    {
+      "schemaVersion": 1,
+      "auditId": "AUD-H0012",
+      "action": "REQUEST_SUBMITTED",
+      "actorId": "U-RADM-SOUTH",
+      "targetPharmacyId": "PH-201",
+      "requestId": "REQ-0112",
+      "occurredAt": "2026-08-09T13:00:00.000Z",
+      "synthetic": true
+    },
+    {
+      "schemaVersion": 1,
+      "auditId": "AUD-H0013",
+      "action": "REQUEST_SUBMITTED",
+      "actorId": "U-RADM-SOUTH",
+      "targetPharmacyId": "PH-201",
+      "requestId": "REQ-0113",
+      "occurredAt": "2026-09-07T08:10:00.000Z",
+      "synthetic": true
+    },
+    {
+      "schemaVersion": 1,
+      "auditId": "AUD-H0014",
+      "action": "REQUEST_SUBMITTED",
+      "actorId": "U-EMP-101",
+      "targetPharmacyId": "PH-101",
+      "requestId": "REQ-0114",
+      "occurredAt": "2026-09-11T16:20:00.000Z",
+      "synthetic": true
+    },
+    {
+      "schemaVersion": 1,
+      "auditId": "AUD-H0015",
+      "action": "REQUEST_SUBMITTED",
+      "actorId": "U-EMP-102",
+      "targetPharmacyId": "PH-102",
+      "requestId": "REQ-0115",
+      "occurredAt": "2026-09-21T10:35:00.000Z",
+      "synthetic": true
+    },
+    {
+      "schemaVersion": 1,
+      "auditId": "AUD-H0016",
+      "action": "REQUEST_SUBMITTED",
+      "actorId": "U-EMP-201",
+      "targetPharmacyId": "PH-201",
+      "requestId": "REQ-0116",
+      "occurredAt": "2026-09-25T14:35:00.000Z",
+      "synthetic": true
+    },
+    {
+      "schemaVersion": 1,
+      "auditId": "AUD-H0017",
+      "action": "REQUEST_SUBMITTED",
+      "actorId": "U-RADM-SOUTH",
+      "targetPharmacyId": "PH-201",
+      "requestId": "REQ-0117",
+      "occurredAt": "2026-09-26T13:25:00.000Z",
+      "synthetic": true
+    },
+    {
+      "schemaVersion": 1,
+      "auditId": "AUD-H0018",
+      "action": "REQUEST_SUBMITTED",
+      "actorId": "U-EMP-101",
+      "targetPharmacyId": "PH-101",
+      "requestId": "REQ-0118",
+      "occurredAt": "2026-09-26T13:40:00.000Z",
+      "synthetic": true
+    },
+    {
+      "schemaVersion": 1,
+      "auditId": "AUD-H0019",
+      "action": "REQUEST_SUBMITTED",
+      "actorId": "U-RADM-SOUTH",
+      "targetPharmacyId": "PH-201",
+      "requestId": "REQ-0119",
+      "occurredAt": "2026-10-01T10:05:00.000Z",
+      "synthetic": true
+    },
+    {
+      "schemaVersion": 1,
+      "auditId": "AUD-H0020",
+      "action": "REQUEST_SUBMITTED",
+      "actorId": "U-RADM-SOUTH",
+      "targetPharmacyId": "PH-201",
+      "requestId": "REQ-0120",
+      "occurredAt": "2026-10-01T16:10:00.000Z",
+      "synthetic": true
+    },
+    {
+      "schemaVersion": 1,
+      "auditId": "AUD-H0021",
+      "action": "REQUEST_SUBMITTED",
+      "actorId": "U-RADM-NORTH",
+      "targetPharmacyId": "PH-101",
+      "requestId": "REQ-0121",
+      "occurredAt": "2026-10-05T11:35:00.000Z",
+      "synthetic": true
+    },
+    {
+      "schemaVersion": 1,
+      "auditId": "AUD-H0022",
+      "action": "REQUEST_SUBMITTED",
+      "actorId": "U-EMP-201",
+      "targetPharmacyId": "PH-201",
+      "requestId": "REQ-0122",
+      "occurredAt": "2026-10-16T15:55:00.000Z",
+      "synthetic": true
+    },
+    {
+      "schemaVersion": 1,
+      "auditId": "AUD-H0023",
+      "action": "REQUEST_SUBMITTED",
+      "actorId": "U-EMP-201",
+      "targetPharmacyId": "PH-201",
+      "requestId": "REQ-1004",
+      "occurredAt": "2026-10-21T09:05:00.000Z",
+      "synthetic": true
+    },
+    {
+      "schemaVersion": 1,
+      "auditId": "AUD-H0024",
+      "action": "REQUEST_SUBMITTED",
+      "actorId": "U-EMP-102",
+      "targetPharmacyId": "PH-102",
+      "requestId": "REQ-0123",
+      "occurredAt": "2026-10-22T14:25:00.000Z",
+      "synthetic": true
+    },
+    {
+      "schemaVersion": 1,
+      "auditId": "AUD-H0025",
+      "action": "REQUEST_SUBMITTED",
+      "actorId": "U-RADM-SOUTH",
+      "targetPharmacyId": "PH-201",
+      "requestId": "REQ-0124",
+      "occurredAt": "2026-10-24T15:35:00.000Z",
+      "synthetic": true
+    },
+    {
+      "schemaVersion": 1,
+      "auditId": "AUD-H0026",
+      "action": "REQUEST_SUBMITTED",
+      "actorId": "U-EMP-101",
+      "targetPharmacyId": "PH-101",
+      "requestId": "REQ-1003",
+      "occurredAt": "2026-11-03T14:20:00.000Z",
+      "synthetic": true
+    }
+  ],
+  "notifications": [
+    {
+      "recipientInbox": "inbox:PH-201:operations",
+      "pharmacyId": "PH-201",
+      "requestId": "REQ-0101",
+      "message": "Request REQ-0101 was submitted for PH-201.",
+      "occurredAt": "2026-07-02T10:50:00.000Z",
+      "synthetic": true
+    },
+    {
+      "recipientInbox": "inbox:PH-201:operations",
+      "pharmacyId": "PH-201",
+      "requestId": "REQ-0102",
+      "message": "Request REQ-0102 was submitted for PH-201.",
+      "occurredAt": "2026-07-05T14:05:00.000Z",
+      "synthetic": true
+    },
+    {
+      "recipientInbox": "inbox:PH-101:operations",
+      "pharmacyId": "PH-101",
+      "requestId": "REQ-0103",
+      "message": "Request REQ-0103 was submitted for PH-101.",
+      "occurredAt": "2026-07-17T11:15:00.000Z",
+      "synthetic": true
+    },
+    {
+      "recipientInbox": "inbox:PH-102:operations",
+      "pharmacyId": "PH-102",
+      "requestId": "REQ-0104",
+      "message": "Request REQ-0104 was submitted for PH-102.",
+      "occurredAt": "2026-07-19T10:10:00.000Z",
+      "synthetic": true
+    },
+    {
+      "recipientInbox": "inbox:PH-201:operations",
+      "pharmacyId": "PH-201",
+      "requestId": "REQ-0105",
+      "message": "Request REQ-0105 was submitted for PH-201.",
+      "occurredAt": "2026-07-21T09:05:00.000Z",
+      "synthetic": true
+    },
+    {
+      "recipientInbox": "inbox:PH-102:operations",
+      "pharmacyId": "PH-102",
+      "requestId": "REQ-0106",
+      "message": "Request REQ-0106 was submitted for PH-102.",
+      "occurredAt": "2026-07-21T14:55:00.000Z",
+      "synthetic": true
+    },
+    {
+      "recipientInbox": "inbox:PH-102:operations",
+      "pharmacyId": "PH-102",
+      "requestId": "REQ-0107",
+      "message": "Request REQ-0107 was submitted for PH-102.",
+      "occurredAt": "2026-07-23T10:45:00.000Z",
+      "synthetic": true
+    },
+    {
+      "recipientInbox": "inbox:PH-201:operations",
+      "pharmacyId": "PH-201",
+      "requestId": "REQ-0108",
+      "message": "Request REQ-0108 was submitted for PH-201.",
+      "occurredAt": "2026-08-01T13:05:00.000Z",
+      "synthetic": true
+    },
+    {
+      "recipientInbox": "inbox:PH-201:operations",
+      "pharmacyId": "PH-201",
+      "requestId": "REQ-0109",
+      "message": "Request REQ-0109 was submitted for PH-201.",
+      "occurredAt": "2026-08-03T12:55:00.000Z",
+      "synthetic": true
+    },
+    {
+      "recipientInbox": "inbox:PH-102:operations",
+      "pharmacyId": "PH-102",
+      "requestId": "REQ-0110",
+      "message": "Request REQ-0110 was submitted for PH-102.",
+      "occurredAt": "2026-08-06T15:15:00.000Z",
+      "synthetic": true
+    },
+    {
+      "recipientInbox": "inbox:PH-201:operations",
+      "pharmacyId": "PH-201",
+      "requestId": "REQ-0111",
+      "message": "Request REQ-0111 was submitted for PH-201.",
+      "occurredAt": "2026-08-09T09:50:00.000Z",
+      "synthetic": true
+    },
+    {
+      "recipientInbox": "inbox:PH-201:operations",
+      "pharmacyId": "PH-201",
+      "requestId": "REQ-0112",
+      "message": "Request REQ-0112 was submitted for PH-201.",
+      "occurredAt": "2026-08-09T13:00:00.000Z",
+      "synthetic": true
+    },
+    {
+      "recipientInbox": "inbox:PH-201:operations",
+      "pharmacyId": "PH-201",
+      "requestId": "REQ-0113",
+      "message": "Request REQ-0113 was submitted for PH-201.",
+      "occurredAt": "2026-09-07T08:10:00.000Z",
+      "synthetic": true
+    },
+    {
+      "recipientInbox": "inbox:PH-101:operations",
+      "pharmacyId": "PH-101",
+      "requestId": "REQ-0114",
+      "message": "Request REQ-0114 was submitted for PH-101.",
+      "occurredAt": "2026-09-11T16:20:00.000Z",
+      "synthetic": true
+    },
+    {
+      "recipientInbox": "inbox:PH-102:operations",
+      "pharmacyId": "PH-102",
+      "requestId": "REQ-0115",
+      "message": "Request REQ-0115 was submitted for PH-102.",
+      "occurredAt": "2026-09-21T10:35:00.000Z",
+      "synthetic": true
+    },
+    {
+      "recipientInbox": "inbox:PH-201:operations",
+      "pharmacyId": "PH-201",
+      "requestId": "REQ-0116",
+      "message": "Request REQ-0116 was submitted for PH-201.",
+      "occurredAt": "2026-09-25T14:35:00.000Z",
+      "synthetic": true
+    },
+    {
+      "recipientInbox": "inbox:PH-201:operations",
+      "pharmacyId": "PH-201",
+      "requestId": "REQ-0117",
+      "message": "Request REQ-0117 was submitted for PH-201.",
+      "occurredAt": "2026-09-26T13:25:00.000Z",
+      "synthetic": true
+    },
+    {
+      "recipientInbox": "inbox:PH-101:operations",
+      "pharmacyId": "PH-101",
+      "requestId": "REQ-0118",
+      "message": "Request REQ-0118 was submitted for PH-101.",
+      "occurredAt": "2026-09-26T13:40:00.000Z",
+      "synthetic": true
+    },
+    {
+      "recipientInbox": "inbox:PH-201:operations",
+      "pharmacyId": "PH-201",
+      "requestId": "REQ-0119",
+      "message": "Request REQ-0119 was submitted for PH-201.",
+      "occurredAt": "2026-10-01T10:05:00.000Z",
+      "synthetic": true
+    },
+    {
+      "recipientInbox": "inbox:PH-201:operations",
+      "pharmacyId": "PH-201",
+      "requestId": "REQ-0120",
+      "message": "Request REQ-0120 was submitted for PH-201.",
+      "occurredAt": "2026-10-01T16:10:00.000Z",
+      "synthetic": true
+    },
+    {
+      "recipientInbox": "inbox:PH-101:operations",
+      "pharmacyId": "PH-101",
+      "requestId": "REQ-0121",
+      "message": "Request REQ-0121 was submitted for PH-101.",
+      "occurredAt": "2026-10-05T11:35:00.000Z",
+      "synthetic": true
+    },
+    {
+      "recipientInbox": "inbox:PH-201:operations",
+      "pharmacyId": "PH-201",
+      "requestId": "REQ-0122",
+      "message": "Request REQ-0122 was submitted for PH-201.",
+      "occurredAt": "2026-10-16T15:55:00.000Z",
+      "synthetic": true
+    },
+    {
+      "recipientInbox": "inbox:PH-201:operations",
+      "pharmacyId": "PH-201",
+      "requestId": "REQ-1004",
+      "message": "Request REQ-1004 was submitted for PH-201.",
+      "occurredAt": "2026-10-21T09:05:00.000Z",
+      "synthetic": true
+    },
+    {
+      "recipientInbox": "inbox:PH-102:operations",
+      "pharmacyId": "PH-102",
+      "requestId": "REQ-0123",
+      "message": "Request REQ-0123 was submitted for PH-102.",
+      "occurredAt": "2026-10-22T14:25:00.000Z",
+      "synthetic": true
+    },
+    {
+      "recipientInbox": "inbox:PH-201:operations",
+      "pharmacyId": "PH-201",
+      "requestId": "REQ-0124",
+      "message": "Request REQ-0124 was submitted for PH-201.",
+      "occurredAt": "2026-10-24T15:35:00.000Z",
+      "synthetic": true
+    },
+    {
+      "recipientInbox": "inbox:PH-101:operations",
+      "pharmacyId": "PH-101",
+      "requestId": "REQ-1003",
+      "message": "Request REQ-1003 was submitted for PH-101.",
+      "occurredAt": "2026-11-03T14:20:00.000Z",
+      "synthetic": true
+    }
+  ],
+  "reportingAggregates": [
+    {
+      "period": "2026-07",
+      "regionId": "NORTH-DEMO",
+      "pharmacyId": "PH-101",
+      "submittedCount": 1,
+      "synthetic": true
+    },
+    {
+      "period": "2026-07",
+      "regionId": "NORTH-DEMO",
+      "pharmacyId": "PH-102",
+      "submittedCount": 3,
+      "synthetic": true
+    },
+    {
+      "period": "2026-07",
+      "regionId": "SOUTH-DEMO",
+      "pharmacyId": "PH-201",
+      "submittedCount": 3,
+      "synthetic": true
+    },
+    {
+      "period": "2026-08",
+      "regionId": "NORTH-DEMO",
+      "pharmacyId": "PH-102",
+      "submittedCount": 1,
+      "synthetic": true
+    },
+    {
+      "period": "2026-08",
+      "regionId": "SOUTH-DEMO",
+      "pharmacyId": "PH-201",
+      "submittedCount": 4,
+      "synthetic": true
+    },
+    {
+      "period": "2026-09",
+      "regionId": "NORTH-DEMO",
+      "pharmacyId": "PH-101",
+      "submittedCount": 2,
+      "synthetic": true
+    },
+    {
+      "period": "2026-09",
+      "regionId": "NORTH-DEMO",
+      "pharmacyId": "PH-102",
+      "submittedCount": 1,
+      "synthetic": true
+    },
+    {
+      "period": "2026-09",
+      "regionId": "SOUTH-DEMO",
+      "pharmacyId": "PH-201",
+      "submittedCount": 3,
+      "synthetic": true
+    },
+    {
+      "period": "2026-10",
+      "regionId": "NORTH-DEMO",
+      "pharmacyId": "PH-101",
+      "submittedCount": 1,
+      "synthetic": true
+    },
+    {
+      "period": "2026-10",
+      "regionId": "NORTH-DEMO",
+      "pharmacyId": "PH-102",
+      "submittedCount": 1,
+      "synthetic": true
+    },
+    {
+      "period": "2026-10",
+      "regionId": "SOUTH-DEMO",
+      "pharmacyId": "PH-201",
+      "submittedCount": 5,
+      "synthetic": true
+    },
+    {
+      "period": "2026-11",
+      "regionId": "NORTH-DEMO",
+      "pharmacyId": "PH-101",
+      "submittedCount": 1,
+      "synthetic": true
+    }
+  ]
+}

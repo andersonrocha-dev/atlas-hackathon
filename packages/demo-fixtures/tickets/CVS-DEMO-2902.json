@@ -1,0 +1,23 @@
+{
+  "synthetic": true,
+  "notice": "SYNTHETIC fictional change ticket for the Atlas demo. Not a real CVS ticket, policy or system.",
+  "changeRequest": {
+    "id": "CVS-DEMO-2902",
+    "title": "Rename the request-list action from \"View details\" to \"Open request\".",
+    "description": "Current behavior: each row of the request list has an action button labeled \"View details\". Proposed behavior: the button reads \"Open request\". This is a presentation-only change to a string local to the request list component. Shared translations, business logic, routes, permissions and contracts do not change.",
+    "acceptanceCriteria": [
+      { "id": "ac-2902-01", "text": "Each request row exposes an action button whose accessible name is \"Open request\" instead of \"View details\"." },
+      { "id": "ac-2902-02", "text": "Activating the action still opens the same request (same request ID passed to the existing handler); the empty state is unchanged." },
+      { "id": "ac-2902-03", "text": "No change to shared translations, business rules, routes, permissions, API or event contracts." }
+    ],
+    "revision": 1
+  },
+  "meta": {
+    "priority": "P1",
+    "currentBehavior": "The request-list row action is labeled \"View details\".",
+    "proposedBehavior": "The request-list row action is labeled \"Open request\"; nothing else changes.",
+    "ruleIds": [],
+    "entityIds": { "regions": [], "pharmacies": [], "users": [], "requests": [] },
+    "openQuestions": []
+  }
+}

@@ -1,0 +1,37 @@
+{
+  "synthetic": true,
+  "notice": "SYNTHETIC fictional change ticket for the Atlas demo. Not a real CVS ticket, policy or system.",
+  "changeRequest": {
+    "id": "CVS-DEMO-2841",
+    "title": "Allow regional administrators to submit administrative requests on behalf of pharmacies within their assigned region.",
+    "description": "Current behavior: a regional administrator can view other pharmacies' requests in their region but can submit only for their home pharmacy (BR-02). Proposed behavior: a regional administrator may submit a draft for another pharmacy within the assigned region. Standard employee restrictions remain unchanged. Cross-region submission must remain forbidden. Audit records must distinguish the actor from the target pharmacy and capture delegated submission. Notifications and reports must continue to use the target pharmacy.",
+    "acceptanceCriteria": [
+      { "id": "ac-2841-01", "text": "Standard employee + own pharmacy: allowed (unchanged)." },
+      { "id": "ac-2841-02", "text": "Standard employee + other pharmacy: denied (unchanged)." },
+      { "id": "ac-2841-03", "text": "Regional admin + own pharmacy: allowed (unchanged)." },
+      { "id": "ac-2841-04", "text": "Regional admin + other pharmacy in assigned region: allowed (new)." },
+      { "id": "ac-2841-05", "text": "Regional admin + pharmacy outside assigned region: denied (unchanged)." },
+      { "id": "ac-2841-06", "text": "Submitted/non-draft request: rejected according to existing transition rules." },
+      { "id": "ac-2841-07", "text": "Delegated successful submission: audit records actor and target correctly and flags delegation." },
+      { "id": "ac-2841-08", "text": "Successful submission routes notification and reporting to target pharmacy." },
+      { "id": "ac-2841-09", "text": "Missing/unknown pharmacy or region: fail closed." }
+    ],
+    "revision": 1
+  },
+  "meta": {
+    "priority": "P0",
+    "currentBehavior": "A regional administrator can view other pharmacies' requests but can submit only for their home pharmacy.",
+    "proposedBehavior": "A regional administrator may submit a draft for another pharmacy within the assigned region. Standard employee restrictions remain unchanged. Cross-region submission must remain forbidden. Audit records must distinguish the actor from the target pharmacy and capture delegated submission. Notifications and reports must continue to use the target pharmacy.",
+    "ruleIds": ["BR-01", "BR-02", "BR-03", "BR-04", "BR-05", "BR-06", "BR-07", "BR-08"],
+    "entityIds": {
+      "regions": ["NORTH-DEMO", "SOUTH-DEMO"],
+      "pharmacies": ["PH-101", "PH-102", "PH-201", "PH-202", "PH-999"],
+      "users": ["U-EMP-101", "U-EMP-102", "U-EMP-201", "U-RADM-NORTH", "U-RADM-SOUTH"],
+      "requests": ["REQ-1001", "REQ-1002", "REQ-1003", "REQ-1004", "REQ-1005", "REQ-9001"]
+    },
+    "scenarioTable": "scenarios/cvs-demo-2841.json",
+    "openQuestions": [
+      "Shape of the delegation attribute in the audit record (for example a boolean flag or an on-behalf-of pharmacy field) is not specified; ac-2841-07 only requires that delegation is flagged."
+    ]
+  }
+}

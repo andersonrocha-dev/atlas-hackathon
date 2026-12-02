@@ -1,0 +1,28 @@
+{
+  "schemaVersion": 1,
+  "runId": "run-contract-failed",
+  "input": {
+    "runId": "run-contract-failed",
+    "repositoryRevision": "synthetic-rev-0001",
+    "request": {
+      "id": "CVS-DEMO-2841",
+      "title": "Allow regional administrators to submit administrative requests on behalf of pharmacies within their assigned region",
+      "description": "Run failed before any analysis stage produced output.",
+      "acceptanceCriteria": [],
+      "revision": 1
+    }
+  },
+  "mode": "local",
+  "status": "failed",
+  "nodes": [],
+  "edges": [],
+  "evidence": [],
+  "findings": [],
+  "tests": [],
+  "behavior": [],
+  "plan": [],
+  "events": [],
+  "assumptions": [],
+  "limitations": ["The run failed before producing findings."],
+  "validationWarnings": []
+}

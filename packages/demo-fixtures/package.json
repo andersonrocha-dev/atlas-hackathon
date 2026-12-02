@@ -1,0 +1,21 @@
+{
+  "name": "@atlas/demo-fixtures",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts",
+    "./dataset.json": "./data/dataset.json"
+  },
+  "scripts": {
+    "generate": "tsx scripts/dataset.ts write",
+    "check": "tsx scripts/dataset.ts check",
+    "typecheck": "tsc --noEmit -p tsconfig.json"
+  },
+  "dependencies": {
+    "@atlas/analysis-contracts": "workspace:*"
+  },
+  "devDependencies": {
+    "@types/node": "^24.19.4"
+  }
+}

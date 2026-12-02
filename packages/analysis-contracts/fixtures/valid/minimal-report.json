@@ -1,0 +1,126 @@
+{
+  "schemaVersion": 1,
+  "runId": "run-contract-minimal",
+  "input": {
+    "runId": "run-contract-minimal",
+    "repositoryRevision": "synthetic-rev-0001",
+    "request": {
+      "id": "CVS-DEMO-2841",
+      "title": "Allow regional administrators to submit administrative requests on behalf of pharmacies within their assigned region",
+      "description": "A regional administrator may submit a draft for another pharmacy within the assigned region. Cross-region submission remains forbidden.",
+      "acceptanceCriteria": [
+        { "id": "ac-regional-in-region", "text": "Regional admin + other pharmacy in assigned region: allowed (new)." },
+        { "id": "ac-regional-out-of-region", "text": "Regional admin + pharmacy outside assigned region: denied (unchanged)." }
+      ],
+      "revision": 1
+    }
+  },
+  "mode": "replay",
+  "originalMode": "synthetic-fixture",
+  "status": "completed",
+  "nodes": [
+    { "id": "n-rule-br02", "label": "BR-02 Regional submission scope", "kind": "rule", "domain": "identity-access", "evidenceIds": ["ev-br02"] },
+    { "id": "n-permissions", "label": "permissions.ts", "kind": "module", "domain": "identity-access", "evidenceIds": ["ev-can-submit"] },
+    { "id": "n-submit-request", "label": "submitRequest.ts", "kind": "module", "domain": "request-service", "evidenceIds": [] },
+    { "id": "n-permissions-test", "label": "permissions.test.ts", "kind": "test", "domain": "identity-access", "evidenceIds": [] }
+  ],
+  "edges": [
+    { "id": "e-permissions-enforces-br02", "source": "n-permissions", "target": "n-rule-br02", "relation": "enforces", "provenance": "declared", "evidenceIds": ["ev-br02"] },
+    { "id": "e-submit-imports-permissions", "source": "n-submit-request", "target": "n-permissions", "relation": "imports", "provenance": "static", "evidenceIds": [] },
+    { "id": "e-test-covers-permissions", "source": "n-permissions-test", "target": "n-permissions", "relation": "covers", "provenance": "declared", "evidenceIds": [] }
+  ],
+  "evidence": [
+    {
+      "id": "ev-can-submit",
+      "path": "services/identity-access/permissions.ts",
+      "startLine": 12,
+      "endLine": 14,
+      "excerpt": "export function canSubmitRequest(actor: Actor, targetPharmacyId: string): boolean {\n  return actor.homePharmacyId === targetPharmacyId;\n}",
+      "sourceKind": "static",
+      "revision": "synthetic-rev-0001"
+    },
+    {
+      "id": "ev-br02",
+      "path": "docs/business-rules.md",
+      "startLine": 5,
+      "endLine": 5,
+      "excerpt": "BR-02: A regional administrator can view requests across pharmacies in their assigned region, but the current submission policy permits submissions only for their own assigned pharmacy.",
+      "sourceKind": "declared",
+      "revision": "synthetic-rev-0001"
+    }
+  ],
+  "findings": [
+    {
+      "id": "f-submission-policy",
+      "title": "Submission policy restricts target to home pharmacy",
+      "summary": "canSubmitRequest compares the actor's home pharmacy with the target, so in-region delegated submissions are denied.",
+      "severity": "high",
+      "certainty": "confirmed",
+      "disposition": "change_required",
+      "nodeIds": ["n-permissions"],
+      "paths": [
+        {
+          "nodeIds": ["n-rule-br02", "n-permissions", "n-submit-request"],
+          "edgeIds": ["e-permissions-enforces-br02", "e-submit-imports-permissions"],
+          "explanation": "BR-02 changes; permissions.ts enforces it; submitRequest.ts imports the policy."
+        }
+      ],
+      "evidenceIds": ["ev-can-submit", "ev-br02"],
+      "recommendation": "Extend the policy for authorized regional scope while failing closed."
+    }
+  ],
+  "tests": [
+    {
+      "id": "t-regional-in-region",
+      "title": "Regional admin can submit for an in-region pharmacy",
+      "kind": "unit",
+      "status": "missing",
+      "execution": "not_run",
+      "acceptanceCriteriaIds": ["ac-regional-in-region"],
+      "findingIds": ["f-submission-policy"],
+      "evidenceIds": ["ev-can-submit"],
+      "given": "a regional administrator of NORTH-DEMO with home pharmacy PH-101",
+      "when": "they submit a draft for PH-102",
+      "then": "the submission is allowed"
+    }
+  ],
+  "behavior": [
+    {
+      "id": "b-regional-in-region",
+      "scenario": "Regional admin submits for PH-102 (same region)",
+      "baseline": "Denied",
+      "baselineSource": "documented",
+      "proposed": "Allowed",
+      "proposedSource": "acceptance_criteria",
+      "acceptanceCriteriaIds": ["ac-regional-in-region"],
+      "evidenceIds": ["ev-br02"]
+    }
+  ],
+  "plan": [
+    {
+      "id": "p-confirm-behavior",
+      "title": "Establish expected behavior",
+      "description": "Confirm the region lookup contract and the expected policy outcomes.",
+      "dependsOn": [],
+      "findingIds": ["f-submission-policy"],
+      "candidateFiles": [],
+      "testIds": []
+    },
+    {
+      "id": "p-extend-policy",
+      "title": "Extend the submission policy",
+      "description": "Allow in-region delegated submissions; keep cross-region denied.",
+      "dependsOn": ["p-confirm-behavior"],
+      "findingIds": ["f-submission-policy"],
+      "candidateFiles": ["services/identity-access/permissions.ts"],
+      "testIds": ["t-regional-in-region"]
+    }
+  ],
+  "events": [
+    { "id": "evt-1", "runId": "run-contract-minimal", "sequence": 1, "stage": "requirement-analysis", "status": "started", "message": "Interpreting CVS-DEMO-2841" },
+    { "id": "evt-2", "runId": "run-contract-minimal", "sequence": 2, "stage": "report-validation", "status": "completed", "message": "Report validated", "evidenceIds": ["ev-can-submit"], "timestamp": "2026-12-01T12:00:00Z" }
+  ],
+  "assumptions": ["Region membership is resolved by the pharmacy directory."],
+  "limitations": ["Contract test fixture: synthetic data, evidence paths are illustrative and not checked against demo-target."],
+  "validationWarnings": []
+}
