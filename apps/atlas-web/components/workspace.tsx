@@ -56,6 +56,18 @@ export function Workspace() {
     return () => window.clearTimeout(timer);
   }, [seq, phase, played, outcome]);
 
+  // Escape clears the selection. Below 1100px the inspector is a drawer over the
+  // centre panel, and this is how a keyboard user closes it.
+  const hasSelection = state.selection !== null;
+  useEffect(() => {
+    if (!hasSelection) return;
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') dispatch({ type: 'select', selection: null });
+    };
+    document.addEventListener('keydown', onKeyDown);
+    return () => document.removeEventListener('keydown', onKeyDown);
+  }, [hasSelection]);
+
   const analyze = () => {
     if (loaded.kind === 'invalid') return;
     dispatch({ type: 'analyze', runId: loaded.report.runId, eventCount: loaded.report.events.length, finalOutcome: outcome });

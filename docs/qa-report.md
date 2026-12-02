@@ -32,13 +32,13 @@ That audit is executable: `pnpm check:audit` re-evaluates it against the working
 
 | Check | Result |
 | --- | --- |
-| `pnpm test` | 275 tests in 21 files, all passing |
+| `pnpm test` | 286 tests in 22 files, all passing |
 | `pnpm typecheck` | clean across all five packages |
 | `pnpm lint` | clean |
 | `pnpm check:manifest` | 41 architecture-manifest entries resolve |
 | `pnpm check:evidence` | 16 evidence entries match the fixture root exactly |
 | `pnpm check:ids` | every rule, ticket, acceptance-criterion and dataset reference resolves |
-| `pnpm check:hygiene` | 146 files clean: no credentials, personal or clinical data, no CVS branding |
+| `pnpm check:hygiene` | 148 files clean: no credentials, personal or clinical data, no CVS branding |
 | `pnpm check:audit` | 70 of 77 Work Order items met; every `met` cites its evidence |
 
 ### Checks added by this Work Order
@@ -86,47 +86,56 @@ canonical IDs. `check:ids` now fails if the two ever diverge again.
 
 ## Defects found
 
-| ID | Severity | Summary |
-| --- | --- | --- |
-| QA-01 | Medium | The impact graph does not re-fit after a window resize; the pane can look empty |
-| QA-02 | Low | The inspector drawer cannot be dismissed with `Escape` |
-| QA-03 | Low | The page's `h1` is preceded by four `h2`s |
-| QA-04 | Low | The UI shows the repository revision as `synthetic-rev-2841-provisional` |
+| ID | Severity | Summary | Status |
+| --- | --- | --- | --- |
+| QA-01 | Medium | The impact graph did not re-fit after a window resize; the pane could look empty | **fixed** |
+| QA-02 | Low | The inspector drawer could not be dismissed with `Escape` | **fixed** |
+| QA-03 | Low | The page's `h1` is preceded by four `h2`s | open (F-04) |
+| QA-04 | Low | The UI shows the repository revision as `synthetic-rev-2841-provisional` | open (F-06) |
 
-### QA-01 — The impact graph does not re-fit after a window resize
+### QA-01 — The impact graph did not re-fit after a window resize — **fixed**
 
-**Severity:** medium. The graph is the centrepiece of the demo, and a presenter who changes window
-size mid-demo sees an apparently empty graph.
+**Severity:** medium. The graph is the centrepiece of the demo, and a presenter who changed window
+size mid-demo saw an apparently empty graph.
 
-**Steps to reproduce**
+**Was reproducible as:**
 1. `PORT=3123 pnpm dev`, open `http://localhost:3123` at 1440×900.
 2. Click **Analyze change** and let the replay finish. The graph shows all 15 nodes in six lanes.
 3. Resize the window (for example to 1100×760).
-4. The lane headers remain, but the nodes are pushed outside the visible area; the summary still
-   reads *Modules in view 15*.
+4. The lane headers remained, but the nodes were pushed outside the visible area; the summary still
+   read *Modules in view 15*. Clicking **Reset** restored it.
 
-**Cause:** `apps/atlas-web/components/graph-view.tsx` passes React Flow's `fitView` prop, which
-fits only on the first render. Nothing re-fits on resize; only the manual **Reset** button calls
-`flow.fitView(...)` (line 174).
+**Cause:** React Flow's `fitView` prop fits only on the first render. Nothing re-fitted on resize;
+only the manual **Reset** button called `flow.fitView(...)`.
 
-**Workaround:** click **Reset** — it restores the full graph at the new size.
+**Fix:** `apps/atlas-web/lib/fit-on-resize.ts` observes the graph container and re-fits on every
+size change after the first observation, ignoring repeats and a collapsed container.
+`ImpactMap` wires it to `useReactFlow().fitView`.
 
-**Not reproducible** on a fresh load at any single size: the defect needs a resize *after* the
-first fit.
+**Verified:** `apps/atlas-web/test/fit-on-resize.test.tsx` (7 tests) drives a controllable
+`ResizeObserver` and asserts no fit on the first observation, one fit per subsequent change, and
+none after unmount. Re-checked in the browser: resizing 1440×900 → 1100×760 → 820×620 left all 21
+node elements fully inside the container with none hidden, the viewport transform recomputed each
+time (scale 0.395 then 0.301), and **Reset** no longer needed.
 
-### QA-02 — The inspector drawer cannot be dismissed with `Escape`
+### QA-02 — The inspector drawer could not be dismissed with `Escape` — **fixed**
 
 **Severity:** low. Below 1100px the inspector becomes a `position: fixed` drawer overlaying the
-centre panel (`inspector.tsx:356`). The repository has no `Escape` handler anywhere — the only
-`onKeyDown` is the tablist's arrow navigation (`center-panel.tsx:201`) — so a keyboard user must
-tab to **Hide** or **Clear** to dismiss it.
+centre panel. The repository had no `Escape` handler anywhere — the only `onKeyDown` was the
+tablist's arrow navigation — so a keyboard user had to tab to **Hide** or **Clear** to dismiss it.
 
-**Steps to reproduce:** narrow the window below 1100px, run a replay, select a graph node so the
-drawer opens, press `Escape`. Nothing happens.
+**Was reproducible as:** narrow the window below 1100px, run a replay, select a graph node so the
+drawer opens, press `Escape`. Nothing happened.
 
-**Related, same area:** the collapsed inspector's expand button carries `aria-controls="inspector-panel"`
-(`inspector.tsx:322`) but the open drawer's **Hide** button has `aria-expanded` without the matching
-`aria-controls` (`inspector.tsx:376`).
+**Fix:** `Escape` now clears the selection, which closes the drawer at narrow widths and empties the
+inspector at wide ones (`apps/atlas-web/components/workspace.tsx`). The listener is only attached
+while something is selected, so `Escape` is left alone otherwise. The open drawer's **Hide** button
+also gained the `aria-controls="inspector-panel"` its collapsed counterpart already had.
+
+**Verified:** four tests in `apps/atlas-web/test/workspace-ui.test.tsx` — the selection clears, the
+run is untouched, `Escape` with nothing selected is a no-op, and the Hide button names the panel it
+controls. Re-checked in the browser at 1000px: the drawer opened on the node, `Escape` closed it and
+the graph returned to full width.
 
 ### QA-03 — The page's `h1` is preceded by four `h2`s
 
@@ -161,7 +170,8 @@ Manual observations: tabs implement roving `tabindex` with arrow-key navigation 
 selection; graph nodes are real `<button>`s with descriptive `aria-label`s and are reachable in the
 list view as well as the map; dispositions pair a glyph with a text label, so colour is never the
 only channel; the behavior matrix marks changed rows with a *Changed* badge, not just a tint.
-Defects QA-02 and QA-03 are the exceptions found.
+`Escape` dismisses the inspector drawer (QA-02, fixed). QA-03, the heading order, is the one
+accessibility defect still open.
 
 At 375px the layout stacks vertically with no horizontal overflow and every control reachable.
 No console errors were logged during any run.

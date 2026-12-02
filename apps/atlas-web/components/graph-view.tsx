@@ -14,8 +14,9 @@ import {
   type NodeProps,
 } from '@xyflow/react';
 import type { Disposition, GraphNode } from '@atlas/analysis-contracts';
-import { memo, useMemo } from 'react';
+import { memo, useMemo, useRef } from 'react';
 import { DISPOSITION_META, edgeRole, LAYERS, layerOf, type EdgeRole } from '../lib/derive';
+import { useFitOnResize } from '../lib/fit-on-resize';
 import { layeredLayout, NODE_HEIGHT, NODE_WIDTH } from '../lib/layout';
 import { usePrefersReducedMotion } from '../lib/use-reduced-motion';
 import { FilterBar } from './filter-bar';
@@ -183,6 +184,11 @@ function ResetButton({ onReset }: { onReset: () => void }) {
 
 function ImpactMap({ vm, state, dispatch }: PanelProps) {
   const report = vm.report!;
+  // React Flow's `fitView` prop fits once. Re-fit whenever the pane changes size,
+  // or the graph keeps a viewport that no longer matches the container (QA-01).
+  const containerRef = useRef<HTMLDivElement>(null);
+  const flow = useReactFlow();
+  useFitOnResize(containerRef, () => void flow.fitView({ padding: 0.04 }));
   const layout = useMemo(() => layeredLayout(report.nodes), [report]);
   const selectedNode = state.selection?.type === 'node' ? state.selection.id : null;
   const running = vm.status === 'running';
@@ -265,35 +271,37 @@ function ImpactMap({ vm, state, dispatch }: PanelProps) {
   }, [layout, vm]);
 
   return (
-    <ReactFlow
-      nodes={nodes}
-      edges={edges}
-      nodeTypes={nodeTypes}
-      fitView
-      fitViewOptions={{ padding: 0.04 }}
-      minZoom={0.3}
-      maxZoom={2}
-      nodesDraggable={false}
-      nodesConnectable={false}
-      nodesFocusable={false}
-      edgesFocusable={false}
-      elementsSelectable={false}
-      aria-label="Impact graph"
-      onPaneClick={() => state.selection && dispatch({ type: 'select', selection: null })}
-    >
-      <Panel position="top-left">
-        <Legend />
-      </Panel>
-      <Panel position="top-right">
-        <ResetButton
-          onReset={() => {
-            dispatch({ type: 'clear-filters' });
-            dispatch({ type: 'select', selection: null });
-          }}
-        />
-      </Panel>
-      <Controls showInteractive={false} position="bottom-left" aria-label="Zoom and fit" />
-    </ReactFlow>
+    <div ref={containerRef} className="h-full w-full">
+      <ReactFlow
+        nodes={nodes}
+        edges={edges}
+        nodeTypes={nodeTypes}
+        fitView
+        fitViewOptions={{ padding: 0.04 }}
+        minZoom={0.3}
+        maxZoom={2}
+        nodesDraggable={false}
+        nodesConnectable={false}
+        nodesFocusable={false}
+        edgesFocusable={false}
+        elementsSelectable={false}
+        aria-label="Impact graph"
+        onPaneClick={() => state.selection && dispatch({ type: 'select', selection: null })}
+      >
+        <Panel position="top-left">
+          <Legend />
+        </Panel>
+        <Panel position="top-right">
+          <ResetButton
+            onReset={() => {
+              dispatch({ type: 'clear-filters' });
+              dispatch({ type: 'select', selection: null });
+            }}
+          />
+        </Panel>
+        <Controls showInteractive={false} position="bottom-left" aria-label="Zoom and fit" />
+      </ReactFlow>
+    </div>
   );
 }
 

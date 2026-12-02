@@ -374,6 +374,7 @@ export function Inspector({ vm, state, dispatch }: PanelProps) {
               else dispatch({ type: 'inspector', open: false });
             }}
             aria-expanded={true}
+            aria-controls="inspector-panel"
             className="rounded px-1.5 py-0.5 text-xs text-muted hover:bg-raised hover:text-text"
           >
             <span aria-hidden="true">›</span> Hide

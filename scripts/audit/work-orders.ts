@@ -451,7 +451,7 @@ export const WORK_ORDERS: WorkOrderAudit[] = [
           test('marks the first hop of a path as direct and later hops as transitive'),
           contains('apps/atlas-web/components/graph-view.tsx', 'Legend'),
           contains('apps/atlas-web/components/graph-view.tsx', 'fitView'),
-          note('QA-01: fit-to-view is not re-applied on resize; the control itself works'),
+          test('fits when the container changes size'),
         ],
       },
       {
@@ -497,6 +497,8 @@ export const WORK_ORDERS: WorkOrderAudit[] = [
         evidence: [
           test('moves between analysis views with the arrow keys'),
           test('reaches graph nodes as real buttons, usable without a mouse'),
+          test('clears the selection when Escape is pressed'),
+          test('names the panel its Hide button controls'),
           file('apps/atlas-web/lib/use-reduced-motion.ts'),
           contains('apps/atlas-web/app/globals.css', 'prefers-reduced-motion'),
         ],

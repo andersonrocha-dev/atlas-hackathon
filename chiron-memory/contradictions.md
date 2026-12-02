@@ -9,3 +9,11 @@ What: the project is a git repository whose `origin` is andersonrocha-dev/atlas-
 ## Evidence excerpts ARE verified against the seeded code
 
 What: the sample report's evidence is checked against real files by `pnpm check:evidence`; the earlier note that excerpts were unverified no longer holds · Why: supersedes the gotcha written while the check did not exist; it was replaced in gotchas.md with the current scope · Where: scripts/check-evidence.ts.
+
+## The impact graph DOES re-fit when the window is resized
+
+What: resizing the window re-fits the graph automatically; the earlier note that it kept its first viewport and needed a manual Reset no longer holds · Why: supersedes the gotcha written when QA-01 was open; fixed by `useFitOnResize`, and the gotcha in gotchas.md was replaced with how the re-fit works · Where: apps/atlas-web/lib/fit-on-resize.ts.
+
+## Escape dismisses the inspector drawer
+
+What: pressing `Escape` clears the selection, which closes the inspector drawer at narrow widths; the QA-02 finding that the repository had no `Escape` handler is resolved · Why: supersedes that defect record; the listener lives in `Workspace` and is attached only while something is selected · Where: apps/atlas-web/components/workspace.tsx.

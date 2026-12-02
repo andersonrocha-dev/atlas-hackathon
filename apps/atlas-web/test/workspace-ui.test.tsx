@@ -375,3 +375,61 @@ describe('keyboard access', () => {
     expect(graph).toBeTruthy();
   });
 });
+
+describe('dismissing the inspector', () => {
+  const NO_SELECTION = /Select an item in the graph, a finding, a plan step or an evidence reference/;
+
+  function selectAGraphNode() {
+    analyze();
+    playToEnd();
+    showGraphAsList();
+    const table = screen.getByRole('table', { name: /Impact graph as a list/ });
+    click(within(table).getByRole('button', { name: /canSubmitRequest/ }));
+  }
+
+  it('clears the selection when Escape is pressed', () => {
+    render(<Workspace />);
+    selectAGraphNode();
+
+    const inspector = screen.getByRole('complementary', { name: 'Inspector' });
+    expect(inspector.textContent).not.toMatch(NO_SELECTION);
+
+    act(() => {
+      document.dispatchEvent(new window.KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+    });
+
+    // Below 1100px this panel is a drawer over the centre; Escape is how a
+    // keyboard user gets out of it.
+    expect(screen.getByRole('complementary', { name: 'Inspector' }).textContent).toMatch(NO_SELECTION);
+  });
+
+  it('leaves the run alone when Escape is pressed', () => {
+    render(<Workspace />);
+    selectAGraphNode();
+    act(() => {
+      document.dispatchEvent(new window.KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+    });
+    expect(status()).toContain('Replay completed');
+  });
+
+  it('ignores Escape when nothing is selected', () => {
+    render(<Workspace />);
+    analyze();
+    playToEnd();
+    act(() => {
+      document.dispatchEvent(new window.KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+    });
+    expect(screen.getByRole('complementary', { name: 'Inspector' }).textContent).toMatch(NO_SELECTION);
+    expect(status()).toContain('Replay completed');
+  });
+
+  it('names the panel its Hide button controls', () => {
+    render(<Workspace />);
+    analyze();
+    playToEnd();
+    const inspector = screen.getByRole('complementary', { name: 'Inspector' });
+    const hide = within(inspector).getByRole('button', { name: /Hide/ });
+    expect(hide.getAttribute('aria-controls')).toBe('inspector-panel');
+    expect(hide.getAttribute('aria-expanded')).toBe('true');
+  });
+});
