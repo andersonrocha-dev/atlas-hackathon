@@ -7,6 +7,7 @@ import {
   checkEvidence,
   excerptOf,
   listReportFiles,
+  fixtureRevision,
   refillExcerpts,
   sourceLines,
   DEFAULT_FIXTURE_ROOT,
@@ -16,6 +17,7 @@ import {
 const root = DEFAULT_FIXTURE_ROOT;
 
 interface Report {
+  input: { repositoryRevision: string };
   evidence: EvidenceEntry[];
 }
 
@@ -207,5 +209,85 @@ describe('excerpt helpers', () => {
       ],
     });
     expect(issues).toEqual([]);
+  });
+});
+
+describe('fixtureRevision', () => {
+  const sandbox = mkdtempSync(join(tmpdir(), 'atlas-revision-'));
+  afterAll(() => rmSync(sandbox, { recursive: true, force: true }));
+
+  const write = (name: string, text: string) => writeFileSync(join(sandbox, name), text);
+
+  it('is the same for the same content', () => {
+    write('a.ts', 'export const a = 1;\n');
+    expect(fixtureRevision(sandbox)).toBe(fixtureRevision(sandbox));
+  });
+
+  it('names the fixture root it hashes', () => {
+    expect(fixtureRevision(DEFAULT_FIXTURE_ROOT)).toMatch(/^demo-target@[0-9a-f]{12}$/);
+  });
+
+  it('changes when a file changes', () => {
+    write('a.ts', 'export const a = 1;\n');
+    const before = fixtureRevision(sandbox);
+    write('a.ts', 'export const a = 2;\n');
+    expect(fixtureRevision(sandbox)).not.toBe(before);
+  });
+
+  it('changes when a file is added or removed', () => {
+    write('a.ts', 'export const a = 1;\n');
+    const one = fixtureRevision(sandbox);
+    write('b.ts', 'export const b = 1;\n');
+    const two = fixtureRevision(sandbox);
+    expect(two).not.toBe(one);
+    rmSync(join(sandbox, 'b.ts'));
+    expect(fixtureRevision(sandbox)).toBe(one);
+  });
+
+  it('distinguishes the same content under a different path', () => {
+    rmSync(join(sandbox, 'a.ts'));
+    write('one.ts', 'same\n');
+    const one = fixtureRevision(sandbox);
+    rmSync(join(sandbox, 'one.ts'));
+    write('two.ts', 'same\n');
+    expect(fixtureRevision(sandbox)).not.toBe(one);
+  });
+});
+
+describe('the sample report is stamped with the revision it was anchored against', () => {
+  it('records the fixture root content hash, not a placeholder', () => {
+    for (const { report } of reports) {
+      expect(report.input.repositoryRevision).toBe(fixtureRevision(root));
+    }
+  });
+
+  it('stamps every evidence entry with the report revision', () => {
+    for (const { report } of reports) {
+      for (const entry of report.evidence) expect(entry.revision).toBe(report.input.repositoryRevision);
+    }
+  });
+});
+
+describe('checkEvidence rejects a report anchored against another revision', () => {
+  it('a stored revision that no longer matches the fixture root', () => {
+    const report = mutate((r) => {
+      r.input.repositoryRevision = 'demo-target@000000000000';
+      for (const entry of r.evidence) entry.revision = 'demo-target@000000000000';
+    });
+    expect(codes(report)).toEqual(['stale-revision']);
+  });
+
+  it('an evidence entry that disagrees with the report', () => {
+    const report = mutate((r) => {
+      const entry = r.evidence.find((e) => e.id === 'ev-can-submit');
+      if (entry) entry.revision = 'demo-target@111111111111';
+    });
+    const issues = checkEvidence(root, report);
+    expect(issues.map((i) => i.code)).toEqual(['revision-mismatch']);
+    expect(issues[0]?.evidenceId).toBe('ev-can-submit');
+  });
+
+  it('says nothing about the revision when the report carries the right one', () => {
+    expect(codes(sample.report)).toEqual([]);
   });
 });

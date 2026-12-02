@@ -235,5 +235,5 @@ Reported, not built — WO-E551AA excludes implementing what the audit finds.
 | F-03 | ~~Fix QA-02 and its `aria-controls` asymmetry: dismiss the inspector drawer with `Escape`~~ — **done**, `Escape` clears the selection | 6ea9b2e2 R11 |
 | F-04 | ~~Fix QA-03: order the headings so the `h1` precedes the rail's `h2`s~~ — **done**, the banner carries the page `h1` | 6ea9b2e2 R11 |
 | F-05 | Assert the 1440×900 layout automatically so `6ea9b2e2` AC8 stops being not verifiable | 6ea9b2e2 AC8 |
-| F-06 | Decide whether `repositoryRevision` should be a real content hash of the fixture root (spec §7.1), which would retire the `provisional` label | 1e032e0e |
+| F-06 | ~~Decide whether `repositoryRevision` should be a real content hash of the fixture root (spec §7.1)~~ — **done**, it is `demo-target@<12 hex>` and `check:evidence` verifies it | 1e032e0e |
 | F-07 | Decide whether `minimal-report.json` should be re-pointed at real fixture paths or stay an illustrative schema fixture | 1e032e0e R6 |

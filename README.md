@@ -29,11 +29,22 @@ pnpm typecheck    # type-check every package
 pnpm lint         # ESLint across the workspace
 pnpm build        # production build of the apps
 pnpm check:manifest  # verify demo-target/atlas-manifest.json resolves to real files and symbols
-pnpm check:evidence  # verify every report evidence excerpt matches the seeded code (--write refills excerpts)
+pnpm check:evidence  # verify report evidence against the seeded code (--write re-stamps and refills)
 pnpm check:ids       # verify rule, ticket, acceptance-criterion and dataset references all resolve
 pnpm check:hygiene   # scan the repository for credentials, personal/clinical data and undisclaimed branding
 pnpm check:audit     # re-evaluate the four scaffold Work Orders against the repository (--markdown for tables)
 ```
+
+`input.repositoryRevision` is a content hash of the fixture root, `demo-target@<12 hex>`, and every
+evidence entry carries it. Editing anything under `demo-target/` changes that hash, so
+`pnpm check:evidence` then reports `stale-revision` until the reports are re-stamped:
+
+```sh
+pnpm check:evidence --write   # re-stamp the revision, refill excerpts that still resolve
+```
+
+Review the diff before committing: re-stamping is mechanical, but a changed excerpt means the code
+moved and the evidence may need re-anchoring by hand.
 
 ## The investigation report contract
 

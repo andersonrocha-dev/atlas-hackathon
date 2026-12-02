@@ -32,7 +32,7 @@ That audit is executable: `pnpm check:audit` re-evaluates it against the working
 
 | Check | Result |
 | --- | --- |
-| `pnpm test` | 291 tests in 22 files, all passing |
+| `pnpm test` | 301 tests in 22 files, all passing |
 | `pnpm typecheck` | clean across all five packages |
 | `pnpm lint` | clean |
 | `pnpm check:manifest` | 41 architecture-manifest entries resolve |
@@ -91,7 +91,7 @@ canonical IDs. `check:ids` now fails if the two ever diverge again.
 | QA-01 | Medium | The impact graph did not re-fit after a window resize; the pane could look empty | **fixed** |
 | QA-02 | Low | The inspector drawer could not be dismissed with `Escape` | **fixed** |
 | QA-03 | Low | The page's `h1` was preceded by four `h2`s | **fixed** |
-| QA-04 | Low | The UI shows the repository revision as `synthetic-rev-2841-provisional` | open (F-06) |
+| QA-04 | Low | The UI showed the repository revision as `synthetic-rev-2841-provisional` | **fixed** |
 
 ### QA-01 — The impact graph did not re-fit after a window resize — **fixed**
 
@@ -158,13 +158,29 @@ level one, that there is exactly one `h1`, that no level is skipped, that the ou
 idle and invalid-report states, and that the change request is still named in a heading. Re-checked
 in the browser: `h1 Atlas / Investigations` then six `h2`s, no skips, layout unchanged.
 
-### QA-04 — The UI shows a revision labelled `provisional`
+### QA-04 — The UI showed a revision labelled `provisional` — **fixed**
 
-**Severity:** low, cosmetic but demo-facing. The left rail renders
-`Revision synthetic-rev-2841-provisional`. The evidence is now anchored to real code, so the
-placeholder wording undersells it; the report's `repositoryRevision` is not a content hash of the
-fixture root. Left unchanged: changing it is outside this Work Order and belongs with a decision
-about whether to record a real content hash (spec §7.1).
+**Severity:** low, cosmetic but demo-facing. The left rail rendered
+`Revision synthetic-rev-2841-provisional`. The placeholder was honest while the excerpts were
+unverified; once they were anchored to real code it undersold them, and nothing tied the report to
+the state of the code it was anchored against.
+
+**Fix:** `input.repositoryRevision` is now a content hash of the fixture root —
+`demo-target@<12 hex of sha256>` over every file's path and bytes, in sorted path order — and every
+evidence entry carries it. `check:evidence` verifies both: `stale-revision` when the stored hash no
+longer matches the fixture root, `revision-mismatch` when an entry disagrees with its report. This
+is what spec §8.1 means by checking "source excerpts against the stored revision", and the contract
+package explicitly leaves it to the analysis layer (`integrity.ts` is pure and has no file access).
+
+`check:evidence --write` re-stamps a stale revision by rewriting only the revision strings, so the
+file keeps its formatting.
+
+**Verified:** eight tests in `scripts/test/evidence.test.ts` cover the hash (stable for the same
+content, changes on an edit, on an added or removed file, and when the same content moves to another
+path) and the two new issue codes. End to end: appending a comment to
+`demo-target/services/notification-service/routeNotification.ts` moved the hash from
+`demo-target@1d0e4b1f1312` to `demo-target@9a1841ba99fb` and the check failed naming both;
+reverting restored it. The UI now reads `Revision demo-target@1d0e4b1f1312`.
 
 ## Accessibility review
 
