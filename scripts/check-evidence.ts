@@ -5,6 +5,12 @@
  *
  * Read-only by default: it never writes inside the fixture root.
  *
+ * It also sweeps the repository: every report-shaped JSON file must live either
+ * in the reports directory, where its evidence is checked in full, or in the
+ * contract package's fixtures, where it illustrates the schema and must resolve
+ * to nothing real. A report anywhere else is an error, because a report nobody
+ * checks is how a wrong excerpt survives.
+ *
  *   pnpm check:evidence [--write] [reportPath...]
  *
  * `--write` re-stamps a stale revision and refills the `excerpt` of entries whose
@@ -16,6 +22,7 @@
  * alone. Refilling an excerpt rewrites the whole file as formatted JSON, which
  * normalises any hand-formatting it had.
  */
+import { execFileSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import { existsSync, readdirSync, readFileSync, realpathSync, statSync, writeFileSync } from 'node:fs';
 import { basename, isAbsolute, join, relative, resolve, sep } from 'node:path';
@@ -40,7 +47,9 @@ export type EvidenceIssueCode =
   | 'invalid-range'
   | 'excerpt-mismatch'
   | 'stale-revision'
-  | 'revision-mismatch';
+  | 'revision-mismatch'
+  | 'contract-fixture-resolves'
+  | 'unscoped-report';
 
 export interface EvidenceIssue {
   code: EvidenceIssueCode;
@@ -255,8 +264,109 @@ export function restampRevision(raw: string, expected: string): string | undefin
   return next;
 }
 
+/**
+ * Where a report may live, and what that means for its evidence.
+ *
+ * `evidence` — `packages/demo-fixtures/reports/`: every entry must resolve
+ * against the fixture root and match it line for line. Checked in full.
+ *
+ * `contract` — `packages/analysis-contracts/fixtures/`: illustrates the report
+ * schema for the contract's own tests, which must run without the demo target.
+ * Its evidence is made up, so it must not resolve against the fixture root —
+ * otherwise it reads as evidence while nothing verifies it.
+ *
+ * `unscoped` — anywhere else, which is an error: a report nobody checks is how
+ * a wrong excerpt survives.
+ */
+export type ReportScope = 'evidence' | 'contract' | 'unscoped';
+
+const EVIDENCE_REPORTS = 'packages/demo-fixtures/reports/';
+const CONTRACT_FIXTURES = 'packages/analysis-contracts/fixtures/';
+
+export function reportScope(repoRelativePath: string): ReportScope {
+  const path = repoRelativePath.split(sep).join('/');
+  if (path.startsWith(EVIDENCE_REPORTS)) return 'evidence';
+  if (path.startsWith(CONTRACT_FIXTURES)) return 'contract';
+  return 'unscoped';
+}
+
+/** An investigation report, recognised by its shape rather than by its name. */
+export function isReportShaped(value: unknown): boolean {
+  if (typeof value !== 'object' || value === null || Array.isArray(value)) return false;
+  const report = value as { runId?: unknown; evidence?: unknown };
+  return typeof report.runId === 'string' && Array.isArray(report.evidence);
+}
+
+/**
+ * A contract fixture must not point at anything real. A path that resolves is
+ * a claim about the repository that no check backs up, and the excerpt beside
+ * it is free to be wrong forever.
+ */
+export function checkContractFixture(fixtureRoot: string, report: unknown): EvidenceIssue[] {
+  if (!isReportShaped(report) && !Array.isArray((report as { evidence?: unknown })?.evidence)) {
+    return [{ code: 'invalid-report', message: 'not a report: no evidence array' }];
+  }
+  const entries = (report as { evidence: { id?: unknown; path?: unknown }[] }).evidence;
+  const issues: EvidenceIssue[] = [];
+  for (const entry of entries) {
+    if (typeof entry?.path !== 'string') continue;
+    if (isAbsolute(entry.path) || entry.path.split('/').includes('..')) continue;
+    const abs = resolve(fixtureRoot, entry.path);
+    if (existsSync(abs) && statSync(abs).isFile()) {
+      issues.push({
+        code: 'contract-fixture-resolves',
+        ...(typeof entry.id === 'string' ? { evidenceId: entry.id } : {}),
+        message:
+          `${entry.path} exists in the fixture root, so this illustrative entry reads as evidence; ` +
+          'point a contract fixture at a path that cannot resolve',
+      });
+    }
+  }
+  return issues;
+}
+
 export const DEFAULT_FIXTURE_ROOT = fileURLToPath(new URL('../demo-target/', import.meta.url));
 export const DEFAULT_REPORTS_DIR = fileURLToPath(new URL('../packages/demo-fixtures/reports/', import.meta.url));
+
+export const DEFAULT_CONTRACT_FIXTURES_DIR = fileURLToPath(
+  new URL('../packages/analysis-contracts/fixtures/valid/', import.meta.url),
+);
+
+export function listContractFixtures(dir = DEFAULT_CONTRACT_FIXTURES_DIR): string[] {
+  return readdirSync(dir)
+    .filter((name) => name.endsWith('.json'))
+    .sort()
+    .map((name) => join(dir, name));
+}
+
+export const DEFAULT_REPO_ROOT = fileURLToPath(new URL('../', import.meta.url));
+
+/**
+ * Every report-shaped JSON file tracked in the repository, with the scope its
+ * location puts it in. Untracked-but-not-ignored files are listed too, so a
+ * report added in this working tree is swept before it is ever committed.
+ */
+export function listRepositoryReports(repoRoot = DEFAULT_REPO_ROOT): { path: string; scope: ReportScope }[] {
+  const listed = execFileSync('git', ['ls-files', '-z', '--cached', '--others', '--exclude-standard'], {
+    cwd: repoRoot,
+    encoding: 'utf8',
+    maxBuffer: 64 * 1024 * 1024,
+  });
+  const found: { path: string; scope: ReportScope }[] = [];
+  for (const name of listed.split('\0').filter(Boolean)) {
+    if (!name.endsWith('.json')) continue;
+    const abs = join(repoRoot, name);
+    if (!existsSync(abs)) continue;
+    let parsed: unknown;
+    try {
+      parsed = JSON.parse(readFileSync(abs, 'utf8'));
+    } catch {
+      continue; // not our business: other checks and the build catch broken JSON
+    }
+    if (isReportShaped(parsed)) found.push({ path: name, scope: reportScope(name) });
+  }
+  return found.sort((a, b) => a.path.localeCompare(b.path));
+}
 
 export function listReportFiles(dir = DEFAULT_REPORTS_DIR): string[] {
   return readdirSync(dir)
@@ -301,6 +411,32 @@ function main(): void {
       console.error(`[${issue.code}]${issue.evidenceId ? ` ${issue.evidenceId}:` : ''} ${issue.message}`);
     }
     console.error(`${label}: ${issues.length} issue(s)`);
+  }
+
+  // A report lives in one of two places, and each place means something. Only
+  // sweep when checking the whole set: an explicit path is the caller's choice.
+  if (paths.length === 0) {
+    const swept = listRepositoryReports();
+    for (const { path, scope } of swept) {
+      if (scope === 'unscoped') {
+        failures += 1;
+        console.error(
+          `[unscoped-report] ${path}: a report belongs in packages/demo-fixtures/reports/, where its ` +
+            'evidence is checked, or in packages/analysis-contracts/fixtures/, where it illustrates the schema',
+        );
+        continue;
+      }
+      if (scope !== 'contract') continue;
+      const issues = checkContractFixture(root, JSON.parse(readFileSync(join(DEFAULT_REPO_ROOT, path), 'utf8')));
+      failures += issues.length;
+      for (const issue of issues) {
+        console.error(`[${issue.code}]${issue.evidenceId ? ` ${issue.evidenceId}:` : ''} ${path}: ${issue.message}`);
+      }
+    }
+    const contracts = swept.filter((entry) => entry.scope === 'contract').length;
+    if (failures === 0) {
+      console.log(`${contracts} contract fixture(s) illustrate the schema and resolve to nothing real`);
+    }
   }
 
   if (failures > 0) process.exitCode = 1;

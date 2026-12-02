@@ -49,8 +49,8 @@ That audit is executable: `pnpm check:audit` re-evaluates it against the working
 
 | Script | Guards | Proof it has teeth |
 | --- | --- | --- |
-| `scripts/check-evidence.ts` | every `Evidence` entry resolves to a real file and its excerpt is exactly those lines | `scripts/test/evidence.test.ts` (28 tests): a tampered excerpt, a wrong path, an out-of-range anchor and a symlink escape each fail the check |
-| `scripts/check-ids.ts` | cross-artifact ID integrity between rules, tickets, acceptance criteria, scenarios, dataset and the report | `scripts/test/ids.test.ts` (19 tests): a ticket citing `BR-99` fails; so does a report whose criteria diverge from its ticket |
+| `scripts/check-evidence.ts` | every `Evidence` entry resolves to a real file and its excerpt is exactly those lines; and every report-shaped file in the repository sits in one of the two scopes, the contract fixtures resolving to nothing real | `scripts/test/evidence.test.ts` (33 tests): a tampered excerpt, a wrong path, an out-of-range anchor and a symlink escape each fail the check; so does a report dropped outside both scopes, and a contract fixture pointed at a file that exists |
+| `scripts/check-ids.ts` | cross-artifact ID integrity between rules, tickets, acceptance criteria, scenarios, dataset and the report | `scripts/test/ids.test.ts` (22 tests): a ticket citing `BR-99` fails; so does a report whose criteria diverge from its ticket, and a contract fixture that borrows a real ticket's id |
 | `scripts/check-hygiene.ts` | repository-wide scan for credentials, personal/clinical data, and any naming of CVS that is not a disclaimer | `scripts/test/hygiene.test.ts` (15 tests): planted key shapes, addresses and un-disclaimed branding each fail |
 | `scripts/check-audit.ts` | all 77 Work Order requirements and acceptance criteria, each against its citations | `scripts/test/audit.test.ts` (18 tests): hiding the submission policy module turns three requirements `not met` and the Work Order `incomplete`; an item evidenced only by a note can never be `met`; an accepted waiver never reads `met` and never outranks a failure |
 
@@ -230,10 +230,10 @@ No console errors were logged during any run.
   checked in the browser instead, at 1440×900, and both held: 21 nodes drawn, `scrollWidth` equal
   to `clientWidth`. A browser-driven check would close the gap and was rejected for now — the
   browser download it needs is an external network dependency, which `1e032e0e` forbids.
-- `packages/analysis-contracts/fixtures/valid/minimal-report.json` still uses the retired
-  `ac-employee-own` ID scheme and evidence paths that do not exist in `demo-target`. That is
-  deliberate — it is a schema fixture, not a sample report — and `check:evidence` only scans
-  `packages/demo-fixtures/reports/`. Flagged so it is not mistaken for a second live report.
+- The contract package's fixtures are schema fixtures, not sample reports, and that is now
+  enforced rather than assumed. They carry request ids of their own (`CONTRACT-EXAMPLE-1`, `-2`)
+  and evidence paths that resolve to nothing in `demo-target`; `check:evidence` fails if one ever
+  resolves, and `check:ids` fails if one claims a real ticket id. Decided under F-07.
 - `check:evidence --write` refills excerpts from the real files but never guesses a path or a range;
   re-anchoring remains a human judgement.
 - `pnpm check:audit` shells out to `pnpm test`, `typecheck` and `lint` for the criteria that cite

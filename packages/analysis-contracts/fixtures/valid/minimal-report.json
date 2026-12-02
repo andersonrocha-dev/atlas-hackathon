@@ -5,9 +5,9 @@
     "runId": "run-contract-minimal",
     "repositoryRevision": "synthetic-rev-0001",
     "request": {
-      "id": "CVS-DEMO-2841",
-      "title": "Allow regional administrators to submit administrative requests on behalf of pharmacies within their assigned region",
-      "description": "A regional administrator may submit a draft for another pharmacy within the assigned region. Cross-region submission remains forbidden.",
+      "id": "CONTRACT-EXAMPLE-1",
+      "title": "Example change request, for exercising the report contract",
+      "description": "Illustrative only. This fixture exercises the shape of the contract; it is not a report about the demo target, and its evidence paths deliberately resolve to nothing.",
       "acceptanceCriteria": [
         { "id": "ac-regional-in-region", "text": "Regional admin + other pharmacy in assigned region: allowed (new)." },
         { "id": "ac-regional-out-of-region", "text": "Regional admin + pharmacy outside assigned region: denied (unchanged)." }
@@ -32,7 +32,7 @@
   "evidence": [
     {
       "id": "ev-can-submit",
-      "path": "services/identity-access/permissions.ts",
+      "path": "example-service/permissions.ts",
       "startLine": 12,
       "endLine": 14,
       "excerpt": "export function canSubmitRequest(actor: Actor, targetPharmacyId: string): boolean {\n  return actor.homePharmacyId === targetPharmacyId;\n}",
@@ -41,7 +41,7 @@
     },
     {
       "id": "ev-br02",
-      "path": "docs/business-rules.md",
+      "path": "example-service/business-rules.md",
       "startLine": 5,
       "endLine": 5,
       "excerpt": "BR-02: A regional administrator can view requests across pharmacies in their assigned region, but the current submission policy permits submissions only for their own assigned pharmacy.",
@@ -112,15 +112,15 @@
       "description": "Allow in-region delegated submissions; keep cross-region denied.",
       "dependsOn": ["p-confirm-behavior"],
       "findingIds": ["f-submission-policy"],
-      "candidateFiles": ["services/identity-access/permissions.ts"],
+      "candidateFiles": ["example-service/permissions.ts"],
       "testIds": ["t-regional-in-region"]
     }
   ],
   "events": [
-    { "id": "evt-1", "runId": "run-contract-minimal", "sequence": 1, "stage": "requirement-analysis", "status": "started", "message": "Interpreting CVS-DEMO-2841" },
+    { "id": "evt-1", "runId": "run-contract-minimal", "sequence": 1, "stage": "requirement-analysis", "status": "started", "message": "Interpreting CONTRACT-EXAMPLE-1" },
     { "id": "evt-2", "runId": "run-contract-minimal", "sequence": 2, "stage": "report-validation", "status": "completed", "message": "Report validated", "evidenceIds": ["ev-can-submit"], "timestamp": "2026-12-01T12:00:00Z" }
   ],
   "assumptions": ["Region membership is resolved by the pharmacy directory."],
-  "limitations": ["Contract test fixture: synthetic data, evidence paths are illustrative and not checked against demo-target."],
+  "limitations": ["Contract test fixture. Every path here is invented and resolves to nothing in demo-target, so no check verifies the excerpts beside them; `pnpm check:evidence` asserts exactly that."],
   "validationWarnings": []
 }

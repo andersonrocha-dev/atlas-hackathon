@@ -97,6 +97,41 @@ Two things the test cannot see, both checked by eye instead and recorded in `doc
 overflow of content *inside* a column, and the graph's own nodes, which React Flow places from a
 measured container and so does not draw under jsdom.
 
+## Where a report may live
+
+`1e032e0e` R6 asks for "a minimal valid report and several deliberately invalid ones" as fixtures
+for the contract. Follow-up F-07 asked whether those fixtures should be re-pointed at real paths in
+`demo-target`, or stay illustrative.
+
+**Decision — 2026-12-02: they stay illustrative.** `packages/analysis-contracts` is the lower
+layer; `demo-target` and `demo-fixtures` sit on top of it. Pointing the contract's own fixtures at
+the demo tree would invert that dependency and stop the contract package from being testable on its
+own, which `1e032e0e` AC1 — install, test, typecheck and lint from a fresh clone — relies on.
+
+What that decision cost, because the fixture was not honestly illustrative. It claimed
+`CVS-DEMO-2841` as its request id while carrying acceptance-criterion ids that are not the
+ticket's, and its evidence pointed at `services/identity-access/permissions.ts` and
+`docs/business-rules.md` — both of which **exist** in `demo-target`, with content that does not
+match the excerpts beside them. It was benign only because `check:evidence` happened not to look
+there, and that scoping lived in one constant in one script.
+
+So the boundary is now stated and checked. A report-shaped file belongs in exactly one of two
+places:
+
+- `packages/demo-fixtures/reports/` — evidence-bearing. Every entry must resolve against the
+  fixture root and match it line for line.
+- `packages/analysis-contracts/fixtures/` — illustrative. Its evidence must resolve to **nothing**,
+  because an entry that resolves reads as evidence while no check verifies the excerpt beside it.
+
+`pnpm check:evidence` now sweeps every tracked JSON file in the repository, fails on a report in
+neither place (`unscoped-report`), and fails on a contract fixture whose path exists
+(`contract-fixture-resolves`). `pnpm check:ids` fails on a contract fixture that borrows a real
+ticket's id (`contract-fixture-claims-ticket`). The fixtures themselves now use
+`CONTRACT-EXAMPLE-1` and `-2` and paths under `example-service/`, which resolve to nothing.
+
+Proven by planting each: a report dropped in `docs/` is caught, and the fixture's original
+`services/identity-access/permissions.ts` is caught by name.
+
 ## Verdict tables
 
 ### 1e032e0e — Set up the Atlas workspace and the shared investigation report contract
@@ -277,4 +312,4 @@ Reported, not built — WO-E551AA excludes implementing what the audit finds.
 | F-04 | ~~Fix QA-03: order the headings so the `h1` precedes the rail's `h2`s~~ — **done**, the banner carries the page `h1` | 6ea9b2e2 R11 |
 | F-05 | ~~Assert the 1440×900 layout automatically so `6ea9b2e2` AC8 stops being not verifiable~~ — **done**, `apps/atlas-web/test/viewport-fit.test.tsx` resolves the rendered classes at a width | 6ea9b2e2 AC8 |
 | F-06 | ~~Decide whether `repositoryRevision` should be a real content hash of the fixture root (spec §7.1)~~ — **done**, it is `demo-target@<12 hex>` and `check:evidence` verifies it | 1e032e0e |
-| F-07 | Decide whether `minimal-report.json` should be re-pointed at real fixture paths or stay an illustrative schema fixture | 1e032e0e R6 |
+| F-07 | ~~Decide whether `minimal-report.json` should be re-pointed at real fixture paths or stay an illustrative schema fixture~~ — **decided 2026-12-02**: it stays illustrative, and the boundary is now checked rather than assumed | 1e032e0e R6 |

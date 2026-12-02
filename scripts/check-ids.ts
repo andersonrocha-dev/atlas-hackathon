@@ -19,7 +19,8 @@ export type IdIssueCode =
   | 'unknown-acceptance-criterion'
   | 'acceptance-criteria-mismatch'
   | 'unknown-entity'
-  | 'request-revision-mismatch';
+  | 'request-revision-mismatch'
+  | 'contract-fixture-claims-ticket';
 
 export interface IdIssue {
   code: IdIssueCode;
@@ -65,11 +66,22 @@ export interface ReportFile {
   };
 }
 
+/**
+ * A report fixture of the contract package. It illustrates the schema and is
+ * never checked against the dataset, so it must stay out of the dataset's id
+ * namespace — otherwise it reads as a second, divergent copy of a ticket.
+ */
+export interface ContractFixture {
+  file: string;
+  requestId: string;
+}
+
 export interface Artifacts {
   rules: string[];
   tickets: TicketFile[];
   scenarios: ScenarioFile[];
   reports: ReportFile[];
+  contractFixtures: ContractFixture[];
   entities: { regions: string[]; pharmacies: string[]; users: string[]; requests: string[] };
   ruleAnnotations: { file: string; rule: string }[];
 }
@@ -115,6 +127,20 @@ export function checkIds(artifacts: Artifacts): IdIssue[] {
   }
   if (ticketsById.size === 0) {
     issues.push({ code: 'invalid-fixture', where: 'tickets', message: 'no tickets loaded' });
+  }
+
+  // Nothing checks a contract fixture against the dataset, so it must not look
+  // as though something does.
+  for (const fixture of artifacts.contractFixtures) {
+    if (fixture.requestId !== undefined && ticketsById.has(fixture.requestId)) {
+      issues.push({
+        code: 'contract-fixture-claims-ticket',
+        where: fixture.file,
+        message:
+          `input.request.id "${fixture.requestId}" is a real ticket, but this fixture illustrates the ` +
+          'schema and is never checked against it; give the fixture a request id of its own',
+      });
+    }
   }
 
   const rule = (where: string, id: string) => {
@@ -274,13 +300,23 @@ export function loadArtifacts(repoRoot: string = DEFAULT_REPO_ROOT): Artifacts {
     requests: [...dataset.requests, ...dataset.negativeIdentifiers.requests].map((r) => r.id),
   };
 
+  const contractFixturesDir = at('packages/analysis-contracts/fixtures/valid');
+  const contractFixtures: ContractFixture[] = readdirSync(contractFixturesDir)
+    .filter((name) => name.endsWith('.json'))
+    .sort()
+    .map((name) => ({
+      file: rel(join(contractFixturesDir, name)),
+      requestId: readJson<{ input?: { request?: { id?: string } } }>(join(contractFixturesDir, name)).input?.request
+        ?.id as string,
+    }));
+
   const ruleAnnotations: { file: string; rule: string }[] = [];
   for (const file of walk(at('demo-target'), SOURCE_EXTENSIONS)) {
     const text = readFileSync(file, 'utf8');
     for (const match of text.matchAll(RULE_ANNOTATION)) ruleAnnotations.push({ file: rel(file), rule: match[1] as string });
   }
 
-  return { rules, tickets, scenarios, reports, entities, ruleAnnotations };
+  return { rules, tickets, scenarios, reports, contractFixtures, entities, ruleAnnotations };
 }
 
 function main(): void {
@@ -293,6 +329,7 @@ function main(): void {
       `${artifacts.tickets.reduce((n, t) => n + t.changeRequest.acceptanceCriteria.length, 0)} acceptance criteria`,
       `${artifacts.scenarios.reduce((n, s) => n + s.rows.length, 0)} scenario rows`,
       `${artifacts.reports.length} report(s)`,
+      `${artifacts.contractFixtures.length} contract fixture(s)`,
       `${artifacts.ruleAnnotations.length} @rule annotations`,
     ];
     console.log(`ids: every reference resolves (${counts.join(', ')})`);

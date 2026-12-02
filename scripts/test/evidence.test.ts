@@ -4,8 +4,12 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterAll, describe, expect, it } from 'vitest';
 import {
+  checkContractFixture,
   checkEvidence,
   excerptOf,
+  isReportShaped,
+  listContractFixtures,
+  reportScope,
   listReportFiles,
   fixtureRevision,
   refillExcerpts,
@@ -289,5 +293,53 @@ describe('checkEvidence rejects a report anchored against another revision', () 
 
   it('says nothing about the revision when the report carries the right one', () => {
     expect(codes(sample.report)).toEqual([]);
+  });
+});
+
+/**
+ * A report either carries evidence that must resolve against the fixture root,
+ * or illustrates the schema and must not look like it carries any. Nothing may
+ * sit between the two: a report nobody checks is how a wrong excerpt survives.
+ */
+describe('the boundary between evidence-bearing reports and contract fixtures', () => {
+  it('places a report by where it lives', () => {
+    expect(reportScope('packages/demo-fixtures/reports/cvs-demo-2841.replay.json')).toBe('evidence');
+    expect(reportScope('packages/analysis-contracts/fixtures/valid/minimal-report.json')).toBe('contract');
+    expect(reportScope('packages/demo-fixtures/other/stray.json')).toBe('unscoped');
+    expect(reportScope('docs/example.json')).toBe('unscoped');
+  });
+
+  it('recognises a report by its shape, not its name', () => {
+    expect(isReportShaped({ runId: 'r', evidence: [] })).toBe(true);
+    expect(isReportShaped({ runId: 'r' })).toBe(false);
+    expect(isReportShaped({ evidence: [] })).toBe(false);
+    expect(isReportShaped(['runId'])).toBe(false);
+    expect(isReportShaped(null)).toBe(false);
+  });
+
+  it('flags a contract fixture whose evidence resolves in the fixture root', () => {
+    const issues = checkContractFixture(root, {
+      evidence: [{ ...entry(sample.report, sample.report.evidence[0]!.id) }],
+    });
+    expect(issues.map((i) => i.code)).toContain('contract-fixture-resolves');
+    expect(issues[0]?.message).toContain(sample.report.evidence[0]!.path);
+  });
+
+  it('passes a contract fixture whose evidence points nowhere real', () => {
+    expect(
+      checkContractFixture(root, {
+        evidence: [{ id: 'ev-x', path: 'contract-fixture/example.ts', startLine: 1, endLine: 2 }],
+      }),
+    ).toEqual([]);
+  });
+
+  // The real fixtures, as they ship.
+  it('holds for every contract fixture in the repository', () => {
+    const files = listContractFixtures();
+    expect(files.length).toBeGreaterThan(0);
+    for (const file of files) {
+      const report = JSON.parse(readFileSync(file, 'utf8'));
+      expect(checkContractFixture(root, report), file).toEqual([]);
+    }
   });
 });

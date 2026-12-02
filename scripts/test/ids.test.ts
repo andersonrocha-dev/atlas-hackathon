@@ -147,3 +147,33 @@ describe('checkIds rejects dangling references', () => {
     expect(codes(mutate((a) => (a.tickets = [])))).toContain('invalid-fixture');
   });
 });
+
+/**
+ * A contract fixture illustrates the report schema and nothing checks it
+ * against the dataset. Borrowing a real ticket's id is how it starts reading
+ * as a second, divergent version of that ticket.
+ */
+describe('contract fixtures keep out of the dataset namespace', () => {
+  it('loads them and finds none claiming a ticket', () => {
+    expect(real.contractFixtures.length).toBeGreaterThan(0);
+    const claimed = real.contractFixtures.map((f) => f.requestId);
+    for (const t of real.tickets) expect(claimed).not.toContain(t.changeRequest.id);
+  });
+
+  it('rejects a contract fixture that claims a ticket id', () => {
+    const artifacts = mutate((a) => {
+      a.contractFixtures[0]!.requestId = 'CVS-DEMO-2841';
+    });
+    expect(codes(artifacts)).toContain('contract-fixture-claims-ticket');
+    expect(checkIds(artifacts).find((i) => i.code === 'contract-fixture-claims-ticket')?.message).toContain(
+      'CVS-DEMO-2841',
+    );
+  });
+
+  it('allows a fixture id of its own', () => {
+    const artifacts = mutate((a) => {
+      a.contractFixtures[0]!.requestId = 'CONTRACT-EXAMPLE-9';
+    });
+    expect(codes(artifacts)).not.toContain('contract-fixture-claims-ticket');
+  });
+});

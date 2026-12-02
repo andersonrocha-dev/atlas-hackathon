@@ -5,8 +5,8 @@
     "runId": "run-contract-failed",
     "repositoryRevision": "synthetic-rev-0001",
     "request": {
-      "id": "CVS-DEMO-2841",
-      "title": "Allow regional administrators to submit administrative requests on behalf of pharmacies within their assigned region",
+      "id": "CONTRACT-EXAMPLE-2",
+      "title": "Example change request whose run failed, for exercising the report contract",
       "description": "Run failed before any analysis stage produced output.",
       "acceptanceCriteria": [],
       "revision": 1
@@ -23,6 +23,6 @@
   "plan": [],
   "events": [],
   "assumptions": [],
-  "limitations": ["The run failed before producing findings."],
+  "limitations": ["Contract test fixture. The run failed before producing findings."],
   "validationWarnings": []
 }
