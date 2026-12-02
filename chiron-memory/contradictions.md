@@ -21,3 +21,7 @@ What: pressing `Escape` clears the selection, which closes the inspector drawer 
 ## The 1440×900 layout is asserted automatically
 
 What: `6ea9b2e2` AC8 is `met`, not `not verifiable`; the earlier note that the layout was observed by hand with no automated check no longer holds · Why: supersedes that record — `apps/atlas-web/test/viewport-fit.test.tsx` asserts it, and the audit now reports 0 not verifiable · Where: apps/atlas-web/test/viewport-fit.test.tsx, docs/completion-audit.md.
+
+## The baseline-delivery requirement is settled, not permanently open
+
+What: the six baseline-delivery items are no longer reported as `not_met`; they are `accepted`, and the three Work Orders read `complete (accepted)`. The earlier record that they are "not met, permanently" and that F-01 is an open decision no longer holds · Why: supersedes it — F-01 was decided on 2026-12-02 in favour of accepting `78398ff` as the delivery of record. The underlying fact is unchanged: no commit on top of the baseline carries those artifacts, and the audit still says so on every one of the six rows · Where: scripts/audit/types.ts (`BASELINE_DELIVERY`), docs/completion-audit.md.

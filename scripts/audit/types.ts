@@ -22,7 +22,11 @@ export type Probe =
   /** Human judgement. Carries no proof on its own: an item with only notes is `not_verifiable`. */
   | { kind: 'note'; text: string };
 
-export type Verdict = 'met' | 'not_met' | 'not_verifiable';
+/**
+ * `accepted` is a waiver, not a pass: the item is not satisfied as worded, and a
+ * decision recorded on it stands in for the evidence. It never reads `met`.
+ */
+export type Verdict = 'met' | 'not_met' | 'not_verifiable' | 'accepted';
 
 export interface AuditItem {
   id: string;
@@ -31,7 +35,7 @@ export interface AuditItem {
   /**
    * Set when the item is known not to be satisfiable by evidence — the reason is
    * reported instead of a probe result. Used for the delivery requirements that
-   * ask for commits which do not exist.
+   * ask for commits which do not exist, and for the waiver that now covers them.
    */
   knownVerdict?: { verdict: Exclude<Verdict, 'met'>; because: string };
 }
@@ -51,10 +55,13 @@ export const command = (run: string): Probe => ({ kind: 'command', run });
 export const commit = (subject: string): Probe => ({ kind: 'commit', subject });
 export const note = (text: string): Probe => ({ kind: 'note', text });
 
-/** The delivery requirement three Work Orders share, and why no evidence can satisfy it. */
+/**
+ * The delivery requirement three Work Orders share, the fact that defeats it,
+ * and the decision that was taken instead of manufacturing a delivery record.
+ */
 export const BASELINE_DELIVERY = {
-  verdict: 'not_met',
+  verdict: 'accepted',
   because:
-    'all of this Work Order\'s output is inside the baseline commit 78398ff, not in a commit on top of it; ' +
-    'nothing short of rewriting history or inventing commits could change that, so it stays not met',
+    "78398ff is accepted as the delivery of record (decided 2026-12-02, follow-up F-01); no commit on top " +
+    "of it carries this Work Order's artifacts, so the item is waived, not met",
 } as const;

@@ -14,7 +14,10 @@ on itself:
   note can never be `met`;
 - deleting the evidence flips the item to `not met` and its Work Order to `incomplete`. Proven in
   `scripts/test/audit.test.ts`: hiding `demo-target/services/identity-access/permissions.ts` turns
-  `351d1db4` R1, R2 and R6 to `not met`, and leaves `1e032e0e` untouched.
+  `351d1db4` R1, R2 and R6 to `not met`, and leaves `1e032e0e` untouched;
+- an `accepted` item is a waiver, never a pass. It is a decision recorded in place of evidence, it
+  reads apart from `met` everywhere, and it cannot mask a failure: one `not met` item still makes
+  the whole Work Order `incomplete`.
 
 Regenerate the tables with `pnpm check:audit --markdown`.
 
@@ -23,16 +26,16 @@ Regenerate the tables with `pnpm check:audit --markdown`.
 | Work Order | Subject | Items met | Verdict |
 | --- | --- | --- | --- |
 | 1e032e0e | Workspace and shared investigation report contract | 16 / 16 | **complete** |
-| b261c620 | Business rules, tickets, dataset | 16 / 18 | **incomplete** |
-| 351d1db4 | Seeded Portal code and tests | 19 / 21 | **incomplete** |
-| 6ea9b2e2 | Workspace UI shell | 20 / 22 | **incomplete** |
+| b261c620 | Business rules, tickets, dataset | 16 / 18 + 2 accepted | **complete (accepted)** |
+| 351d1db4 | Seeded Portal code and tests | 19 / 21 + 2 accepted | **complete (accepted)** |
+| 6ea9b2e2 | Workspace UI shell | 20 / 22 + 2 accepted | **complete (accepted)** |
 
-Three Work Orders are incomplete on **one thing only**, and it is the same thing in each: the
-requirement that their delivery show up as commits on top of the baseline. Nothing in their
-substance is missing, and nothing is unverified: every other item is `met` and cites its evidence.
-The next section explains why that one thing cannot be fixed by writing code.
+Nothing is `not met` and nothing is unverified: every item reads `met` and cites a path, a test, a
+command or a commit, except the six that the baseline-delivery waiver covers. Three Work Orders
+read **complete (accepted)** rather than plain complete, because two of their items are satisfied
+by a recorded decision instead of by evidence. The next section is that decision.
 
-## The baseline-commit problem
+## The baseline-commit requirement, and the decision taken
 
 Each of `b261c620`, `351d1db4` and `6ea9b2e2` carries a requirement worded like this:
 
@@ -43,14 +46,31 @@ and an acceptance criterion:
 
 > The delivery for this Work Order shows up as commits in the repository on top of the baseline commit
 
-**All three are not met, permanently.** Their output was written before the repository existed and
-arrived in a single commit, `78398ff`, which belongs to no Work Order. There is no commit on top of
-the baseline carrying any of their artifacts, and there is no honest way to create one: rewriting
-history or manufacturing empty commits would fake a delivery record rather than produce one.
+**Neither is satisfied as worded, and neither can be.** Their output was written before the
+repository existed and arrived in a single commit, `78398ff`, which belongs to no Work Order. There
+is no commit on top of the baseline carrying any of their artifacts, and there is no honest way to
+create one: rewriting history or manufacturing empty commits would fake a delivery record rather
+than produce one. `1e032e0e` carries no such requirement, which is why it reads plain complete.
 
-This is a board-process question, not a code change. The decision available is whether to accept
-`78398ff` as the delivery of record for those three Work Orders. `1e032e0e` has no such requirement,
-which is why it reads complete.
+**Decision — 2026-12-02.** The repository owner accepted `78398ff` as the delivery of record for
+`b261c620`, `351d1db4` and `6ea9b2e2`. This closes follow-up F-01.
+
+The six items are recorded as `accepted`, which is a waiver and not a pass. What that means
+precisely, and what it deliberately does not mean:
+
+- the requirement as worded **remains unsatisfied**; the tables say so on every one of the six rows,
+  alongside the decision that stands in for it;
+- **no commit was manufactured** to make it look satisfied — no rewritten history, no empty commits,
+  no retroactive attribution of `78398ff` to a Work Order it does not belong to;
+- the Work Orders read `complete (accepted)`, never plain `complete`, so the distinction between an
+  item carried by evidence and one carried by a decision survives in the summary, in the tables and
+  in `pnpm check:audit`, which reports `6 accepted as waived` on its last line;
+- the waiver covers these six items and nothing else. A real failure still outranks it: one `not
+  met` item anywhere turns its Work Order back to `incomplete`, which `scripts/test/audit.test.ts`
+  asserts directly.
+
+Everything delivered after the baseline — the five commits that carry this Work Order's own work —
+is ordinary history on top of `78398ff` and needed no waiver.
 
 ## The 1440×900 criterion
 
@@ -111,7 +131,7 @@ measured container and so does not draw under jsdom.
 
 ### b261c620 — Write the fictional business rules, change tickets and synthetic dataset
 
-**Verdict: incomplete**
+**Verdict: complete (accepted)**
 
 #### Requirements
 
@@ -127,7 +147,7 @@ measured container and so does not draw under jsdom.
 | R8 | Every dataset entry and document is labeled synthetic, and timestamps or volumes are marked as synthetic | met | `test "flags every dataset entry as synthetic, including timestamps"`<br>`packages/demo-fixtures/data/dataset.json → "syntheticTimestamps": true` |
 | R9 | Tickets and dataset are machine-readable and conform to the shared report contract's change request shape where one applies | met | `packages/demo-fixtures/test/tickets.test.ts → changeRequestSchema.safeParse`<br>``pnpm check:ids`` |
 | R10 | A baseline-versus-proposed scenario table for CVS-DEMO-2841 lists actor role, home pharmacy, target pharmacy, region relation, request state, current result, expected new result and the rule or criterion behind it | met | `packages/demo-fixtures/scenarios/cvs-demo-2841.json → "regionRelation"`<br>`packages/demo-fixtures/scenarios/cvs-demo-2841.json → "currentResult"`<br>`packages/demo-fixtures/scenarios/cvs-demo-2841.json → "expectedResult"`<br>`test "references only existing rules, entities and region relations consistent with the dataset"` |
-| R11 | Work continues from the baseline pushed to the repository and is delivered to that repository, so this Work Order's progress and delivery are recorded on the board | NOT MET | all of this Work Order's output is inside the baseline commit 78398ff, not in a commit on top of it; nothing short of rewriting history or inventing commits could change that, so it stays not met |
+| R11 | Work continues from the baseline pushed to the repository and is delivered to that repository, so this Work Order's progress and delivery are recorded on the board | accepted | 78398ff is accepted as the delivery of record (decided 2026-12-02, follow-up F-01); no commit on top of it carries this Work Order's artifacts, so the item is waived, not met |
 
 #### Acceptance criteria
 
@@ -139,11 +159,11 @@ measured container and so does not draw under jsdom.
 | AC4 | The scenario table has at least one row where the expected result changes and rows where it does not | met | `test "has rows that change and rows that do not"`<br>`test "marks the cross-region rows as denied both before and after"` |
 | AC5 | Regenerating or reloading the dataset twice produces identical content | met | `test "builds identical content on every call"`<br>`test "matches the committed data/dataset.json snapshot"` |
 | AC6 | A search of all produced files finds no real CVS names of people, real pharmacy identifiers, drug names or patient data | met | ``pnpm check:hygiene``<br>`test "%s passes the deny-list"` |
-| AC7 | The delivery for this Work Order shows up as commits in the repository on top of the baseline commit | NOT MET | all of this Work Order's output is inside the baseline commit 78398ff, not in a commit on top of it; nothing short of rewriting history or inventing commits could change that, so it stays not met |
+| AC7 | The delivery for this Work Order shows up as commits in the repository on top of the baseline commit | accepted | 78398ff is accepted as the delivery of record (decided 2026-12-02, follow-up F-01); no commit on top of it carries this Work Order's artifacts, so the item is waived, not met |
 
 ### 351d1db4 — Seed the fictional Pharmacy Operations Portal baseline code and tests
 
-**Verdict: incomplete**
+**Verdict: complete (accepted)**
 
 #### Requirements
 
@@ -160,7 +180,7 @@ measured container and so does not draw under jsdom.
 | R9 | Unknown pharmacy or region fails closed in the baseline policy | met | `test "denies submission for an unknown pharmacy (fails closed)"`<br>`test "denies a draft whose target pharmacy is unknown (fails closed)"` |
 | R10 | An architecture manifest declares event producers and consumers, HTTP links, rule enforcement and test coverage links, and every entry points to a real file or symbol | met | `demo-target/atlas-manifest.json`<br>``pnpm check:manifest``<br>`test "declares event producer/consumers, HTTP links, rule enforcement and test coverage"` |
 | R11 | The analyzed code is never modified by Atlas; it is the read-only baseline | met | `scripts/check-demo-manifest.ts → Read-only: it never writes inside the fixture ro`<br>`scripts/check-evidence.ts → Read-only by default: it never writes inside the` |
-| R12 | Work continues from the baseline pushed to the repository and is delivered to that repository, so this Work Order's progress and delivery are recorded on the board | NOT MET | all of this Work Order's output is inside the baseline commit 78398ff, not in a commit on top of it; nothing short of rewriting history or inventing commits could change that, so it stays not met |
+| R12 | Work continues from the baseline pushed to the repository and is delivered to that repository, so this Work Order's progress and delivery are recorded on the board | accepted | 78398ff is accepted as the delivery of record (decided 2026-12-02, follow-up F-01); no commit on top of it carries this Work Order's artifacts, so the item is waived, not met |
 
 #### Acceptance criteria
 
@@ -174,11 +194,11 @@ measured container and so does not draw under jsdom.
 | AC6 | Every manifest entry resolves to an existing file or symbol; a check reports any that do not | met | ``pnpm check:manifest``<br>`test "missing file"`<br>`test "missing symbol"` |
 | AC7 | The request-list test asserts the accessible name 'View details' | met | `test "exposes a "View details" action for each request"` |
 | AC8 | Typecheck and lint pass on the seeded code | met | ``pnpm typecheck``<br>``pnpm lint`` |
-| AC9 | The delivery for this Work Order shows up as commits in the repository on top of the baseline commit | NOT MET | all of this Work Order's output is inside the baseline commit 78398ff, not in a commit on top of it; nothing short of rewriting history or inventing commits could change that, so it stays not met |
+| AC9 | The delivery for this Work Order shows up as commits in the repository on top of the baseline commit | accepted | 78398ff is accepted as the delivery of record (decided 2026-12-02, follow-up F-01); no commit on top of it carries this Work Order's artifacts, so the item is waived, not met |
 
 ### 6ea9b2e2 — Build the Atlas investigation workspace shell on a labeled sample report
 
-**Verdict: incomplete**
+**Verdict: complete (accepted)**
 
 #### Requirements
 
@@ -196,7 +216,7 @@ measured container and so does not draw under jsdom.
 | R10 | Loading, empty, partial, failed and completed states are all rendered; an invalid report shows the validation errors and never a success state | met | `test "rejects the invalid fixture and names the failed rule"`<br>`test "keeps the failed fixture failed"`<br>`test "keeps the partial fixture partial"`<br>`test "shows a failed run as an alert with no success summary"`<br>`test "rejects an invalid report, names the failed rule and blocks the replay"` |
 | R11 | Core controls, findings list and evidence inspector are keyboard accessible, the graph's information is also available as a list, and reduced motion is respected | met | `test "moves between analysis views with the arrow keys"`<br>`test "reaches graph nodes as real buttons, usable without a mouse"`<br>`test "clears the selection when Escape is pressed"`<br>`test "names the panel its Hide button controls"`<br>`test "opens with the page heading, before any section heading"`<br>`apps/atlas-web/lib/use-reduced-motion.ts`<br>`apps/atlas-web/app/globals.css → prefers-reduced-motion` |
 | R12 | Counts shown in summaries are derived from the report's entities, never hardcoded | met | `test "match entity tallies with no filters"`<br>`test "updates counts to the filtered subset"` |
-| R13 | Work continues from the baseline pushed to the repository and is delivered to that repository, so this Work Order's progress and delivery are recorded on the board | NOT MET | all of this Work Order's output is inside the baseline commit 78398ff, not in a commit on top of it; nothing short of rewriting history or inventing commits could change that, so it stays not met |
+| R13 | Work continues from the baseline pushed to the repository and is delivered to that repository, so this Work Order's progress and delivery are recorded on the board | accepted | 78398ff is accepted as the delivery of record (decided 2026-12-02, follow-up F-01); no commit on top of it carries this Work Order's artifacts, so the item is waived, not met |
 
 #### Acceptance criteria
 
@@ -210,7 +230,7 @@ measured container and so does not draw under jsdom.
 | AC6 | Every finding, node and plan step can be reached and opened with the keyboard alone | met | `test "reaches graph nodes as real buttons, usable without a mouse"`<br>`apps/atlas-web/components/findings-view.tsx → aria-pressed`<br>`apps/atlas-web/components/plan-view.tsx → aria-pressed` |
 | AC7 | Nowhere in the UI does the text claim live CHIRON execution | met | `test "never claims live CHIRON execution outside the mode-gated label"`<br>`test "shows the synthetic environment label and never claims a live run"` |
 | AC8 | At 1440×900 the graph, tabs, inspector and timeline are all visible without horizontal scrolling | met | `test "fits the graph, tabs, inspector and timeline without horizontal overflow"`<br>`test "keeps the timeline on screen at 900 tall"`<br>`test "turns the inspector into a drawer only below the three-column breakpoint"`<br>`apps/atlas-web/lib/viewport.ts` |
-| AC9 | The delivery for this Work Order shows up as commits in the repository on top of the baseline commit | NOT MET | all of this Work Order's output is inside the baseline commit 78398ff, not in a commit on top of it; nothing short of rewriting history or inventing commits could change that, so it stays not met |
+| AC9 | The delivery for this Work Order shows up as commits in the repository on top of the baseline commit | accepted | 78398ff is accepted as the delivery of record (decided 2026-12-02, follow-up F-01); no commit on top of it carries this Work Order's artifacts, so the item is waived, not met |
 
 ## Evidence corrections made under this Work Order
 
@@ -251,7 +271,7 @@ Reported, not built — WO-E551AA excludes implementing what the audit finds.
 
 | # | Follow-up | Belongs to |
 | --- | --- | --- |
-| F-01 | Decide whether `78398ff` is accepted as the delivery of record for `b261c620`, `351d1db4` and `6ea9b2e2`. A board decision; no code change can satisfy those requirements now | all three |
+| F-01 | ~~Decide whether `78398ff` is accepted as the delivery of record for `b261c620`, `351d1db4` and `6ea9b2e2`~~ — **decided 2026-12-02**: accepted. The six items read `accepted`, a waiver that is reported apart from `met` and cannot mask a failure | all three |
 | F-02 | ~~Fix QA-01: re-fit the impact graph on container resize~~ — **done**, `apps/atlas-web/lib/fit-on-resize.ts` | 6ea9b2e2 R5 |
 | F-03 | ~~Fix QA-02 and its `aria-controls` asymmetry: dismiss the inspector drawer with `Escape`~~ — **done**, `Escape` clears the selection | 6ea9b2e2 R11 |
 | F-04 | ~~Fix QA-03: order the headings so the `h1` precedes the rail's `h2`s~~ — **done**, the banner carries the page `h1` | 6ea9b2e2 R11 |

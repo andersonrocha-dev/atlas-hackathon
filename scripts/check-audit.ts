@@ -18,7 +18,7 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 import { WORK_ORDERS } from './audit/work-orders';
 import type { AuditItem, Probe, Verdict, WorkOrderAudit } from './audit/types';
 
-export type WorkOrderVerdict = 'complete' | 'incomplete' | 'not verifiable';
+export type WorkOrderVerdict = 'complete' | 'complete (accepted)' | 'incomplete' | 'not verifiable';
 
 export interface ProbeResult {
   probe: Probe;
@@ -151,9 +151,15 @@ export function evaluateItem(item: AuditItem, ctx: AuditContext): ItemResult {
   return { id: item.id, text: item.text, verdict: 'met', citations, failures };
 }
 
+/**
+ * A real failure always outranks a waiver, so an accepted item can never hide
+ * one: `not_met` first, then `not_verifiable`, and only then the waiver, which
+ * is reported apart from a complete that was earned by evidence alone.
+ */
 export function workOrderVerdict(items: ItemResult[]): WorkOrderVerdict {
   if (items.some((item) => item.verdict === 'not_met')) return 'incomplete';
   if (items.some((item) => item.verdict === 'not_verifiable')) return 'not verifiable';
+  if (items.some((item) => item.verdict === 'accepted')) return 'complete (accepted)';
   return 'complete';
 }
 
@@ -220,7 +226,12 @@ export function defaultContext(repoRoot: string = DEFAULT_REPO_ROOT): AuditConte
   };
 }
 
-const GLYPH: Record<Verdict, string> = { met: 'met', not_met: 'NOT MET', not_verifiable: 'not verifiable' };
+const GLYPH: Record<Verdict, string> = {
+  met: 'met',
+  not_met: 'NOT MET',
+  not_verifiable: 'not verifiable',
+  accepted: 'accepted',
+};
 
 function markdown(results: WorkOrderResult[]): string {
   const lines: string[] = [];
@@ -255,14 +266,16 @@ function main(): void {
 
   let notMet = 0;
   let notVerifiable = 0;
+  let accepted = 0;
   for (const wo of results) {
     const items = [...wo.requirements, ...wo.acceptanceCriteria];
     const met = items.filter((i) => i.verdict === 'met').length;
-    console.log(`${wo.id}  ${wo.verdict.toUpperCase().padEnd(15)} ${met}/${items.length} items met  — ${wo.title}`);
+    console.log(`${wo.id}  ${wo.verdict.toUpperCase().padEnd(20)} ${met}/${items.length} items met  — ${wo.title}`);
     for (const item of items) {
       if (item.verdict === 'met') continue;
       if (item.verdict === 'not_met') notMet += 1;
-      else notVerifiable += 1;
+      else if (item.verdict === 'not_verifiable') notVerifiable += 1;
+      else accepted += 1;
       console.log(`    [${GLYPH[item.verdict]}] ${item.id}: ${item.because ?? item.failures.join('; ')}`);
     }
   }
@@ -274,7 +287,10 @@ function main(): void {
     return;
   }
 
-  console.log(`\naudit: ${notMet} not met, ${notVerifiable} not verifiable; every "met" item cites its evidence`);
+  console.log(
+    `\naudit: ${notMet} not met, ${notVerifiable} not verifiable, ${accepted} accepted as waived; ` +
+      'every "met" item cites its evidence',
+  );
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) main();

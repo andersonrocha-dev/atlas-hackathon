@@ -90,14 +90,31 @@ describe('verdicts on the current tree', () => {
     expect(find(results, '1e032e0e').verdict).toBe('complete');
   });
 
-  it('reports the other three as incomplete, on the delivery requirement alone', () => {
+  it('reports the other three as complete on an accepted delivery, and nothing else', () => {
     for (const id of ['b261c620', '351d1db4', '6ea9b2e2']) {
       const wo = find(results, id);
-      expect(wo.verdict, id).toBe('incomplete');
-      const notMet = [...wo.requirements, ...wo.acceptanceCriteria].filter((i) => i.verdict === 'not_met');
-      expect(notMet.length, id).toBeGreaterThan(0);
-      for (const entry of notMet) expect(entry.because, `${id} ${entry.id}`).toContain('baseline commit');
+      expect(wo.verdict, id).toBe('complete (accepted)');
+      const items = [...wo.requirements, ...wo.acceptanceCriteria];
+      expect(items.filter((i) => i.verdict === 'not_met'), id).toEqual([]);
+      expect(items.filter((i) => i.verdict === 'not_verifiable'), id).toEqual([]);
+
+      // The waiver is recorded as a waiver: the fact it does not satisfy, and
+      // the decision that stands in for it, both named on the item itself.
+      const accepted = items.filter((i) => i.verdict === 'accepted');
+      expect(accepted.length, id).toBeGreaterThan(0);
+      for (const entry of accepted) {
+        expect(entry.because, `${id} ${entry.id}`).toContain('78398ff');
+        expect(entry.because, `${id} ${entry.id}`).toContain('delivery of record');
+      }
     }
+  });
+
+  it('never counts an accepted item as met', () => {
+    const accepted = results
+      .flatMap((wo) => [...wo.requirements, ...wo.acceptanceCriteria])
+      .filter((i) => i.verdict === 'accepted');
+    expect(accepted.length).toBe(6);
+    for (const entry of accepted) expect(entry.verdict).not.toBe('met');
   });
 });
 
@@ -122,8 +139,13 @@ describe('deleting required evidence flips the verdict', () => {
   });
 
   it('restores the verdict once the file is back', () => {
-    expect(find(evaluateAudit(context()), '351d1db4').verdict).toBe('incomplete');
-    expect(item(find(evaluateAudit(context()), '351d1db4').requirements, 'R1').verdict).toBe('met');
+    // Whatever the Work Order reads with the file in place: the point is that
+    // hiding it changed the verdict and restoring it changes it back, not what
+    // that verdict happens to be today.
+    const restored = find(evaluateAudit(context()), '351d1db4');
+    expect(restored.verdict).not.toBe(seeded.verdict);
+    expect(restored.verdict).toBe('complete (accepted)');
+    expect(item(restored.requirements, 'R1').verdict).toBe('met');
   });
 });
 
@@ -174,5 +196,16 @@ describe('work order verdicts', () => {
     expect(of(['met', 'not_verifiable'])).toBe('not verifiable');
     expect(of(['met', 'not_met'])).toBe('incomplete');
     expect(of(['not_met', 'not_verifiable'])).toBe('incomplete');
+  });
+
+  it('marks an accepted waiver apart from an earned complete', () => {
+    expect(of(['met', 'accepted'])).toBe('complete (accepted)');
+    expect(of(['accepted', 'accepted'])).toBe('complete (accepted)');
+  });
+
+  // A waiver covers the one item it was granted for; it never hides a failure.
+  it('lets a real failure outrank an accepted waiver', () => {
+    expect(of(['accepted', 'not_met'])).toBe('incomplete');
+    expect(of(['accepted', 'not_verifiable'])).toBe('not verifiable');
   });
 });

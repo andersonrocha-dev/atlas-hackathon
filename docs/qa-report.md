@@ -11,19 +11,23 @@ commit `78398ff`, plus the evidence reconciliation this Work Order authorises.
 | Work Order | Subject | Items met | Verdict |
 | --- | --- | --- | --- |
 | 1e032e0e | Workspace and shared investigation report contract | 16 / 16 | **complete** |
-| b261c620 | Business rules, tickets, dataset | 16 / 18 | **incomplete** |
-| 351d1db4 | Seeded Portal code and tests | 19 / 21 | **incomplete** |
-| 6ea9b2e2 | Workspace UI shell | 20 / 22 | **incomplete** |
+| b261c620 | Business rules, tickets, dataset | 16 / 18 + 2 accepted | **complete (accepted)** |
+| 351d1db4 | Seeded Portal code and tests | 19 / 21 + 2 accepted | **complete (accepted)** |
+| 6ea9b2e2 | Workspace UI shell | 20 / 22 + 2 accepted | **complete (accepted)** |
 
-The three incomplete verdicts fail on **one thing only, and the same thing in each**: the
-requirement that their delivery show up as commits on top of the baseline commit. Their output was
-written before the repository existed and arrived inside `78398ff`, so no such commit exists and
-none can be created honestly. Nothing in their substance is missing. `1e032e0e` carries no such
-requirement, which is why it reads complete.
+`pnpm check:audit` reports **0 not met, 0 not verifiable, 6 accepted as waived**. Every item cites a
+path, a test, a command or a commit, except the six covered by the baseline-delivery waiver.
 
-Nothing else is unverified: every other item is `met` and cites a path, a test, a command or a
-commit. The 1440×900 criterion, which the first pass of this audit recorded as **not verifiable**,
-is now asserted by `apps/atlas-web/test/viewport-fit.test.tsx` and agrees with the browser.
+Three Work Orders read **complete (accepted)** rather than plain complete. Their delivery
+requirement — that their work appear as commits on top of the baseline — is not satisfied as worded
+and cannot be: their output arrived inside `78398ff` itself. On 2026-12-02 the repository owner
+accepted `78398ff` as the delivery of record for them, closing F-01. That is a waiver, not a pass:
+the six rows still state that the requirement is unsatisfied, no commit was manufactured to make it
+look otherwise, and one real failure anywhere would still turn a Work Order back to `incomplete`.
+`1e032e0e` carries no such requirement, which is why it reads plain complete.
+
+The 1440×900 criterion, which the first pass of this audit recorded as **not verifiable**, is now
+asserted by `apps/atlas-web/test/viewport-fit.test.tsx` and agrees with the browser.
 
 Requirement by requirement, with every citation, in [docs/completion-audit.md](completion-audit.md).
 That audit is executable: `pnpm check:audit` re-evaluates it against the working tree.
@@ -48,7 +52,7 @@ That audit is executable: `pnpm check:audit` re-evaluates it against the working
 | `scripts/check-evidence.ts` | every `Evidence` entry resolves to a real file and its excerpt is exactly those lines | `scripts/test/evidence.test.ts` (28 tests): a tampered excerpt, a wrong path, an out-of-range anchor and a symlink escape each fail the check |
 | `scripts/check-ids.ts` | cross-artifact ID integrity between rules, tickets, acceptance criteria, scenarios, dataset and the report | `scripts/test/ids.test.ts` (19 tests): a ticket citing `BR-99` fails; so does a report whose criteria diverge from its ticket |
 | `scripts/check-hygiene.ts` | repository-wide scan for credentials, personal/clinical data, and any naming of CVS that is not a disclaimer | `scripts/test/hygiene.test.ts` (15 tests): planted key shapes, addresses and un-disclaimed branding each fail |
-| `scripts/check-audit.ts` | all 77 Work Order requirements and acceptance criteria, each against its citations | `scripts/test/audit.test.ts` (15 tests): hiding the submission policy module turns three requirements `not met` and the Work Order `incomplete`; an item evidenced only by a note can never be `met` |
+| `scripts/check-audit.ts` | all 77 Work Order requirements and acceptance criteria, each against its citations | `scripts/test/audit.test.ts` (18 tests): hiding the submission policy module turns three requirements `not met` and the Work Order `incomplete`; an item evidenced only by a note can never be `met`; an accepted waiver never reads `met` and never outranks a failure |
 
 ### UI and replay suites added
 
@@ -214,10 +218,11 @@ No console errors were logged during any run.
 
 ## Known issues and limitations
 
-- **Three Work Orders cannot satisfy their delivery requirement.** `b261c620`, `351d1db4` and
-  `6ea9b2e2` each require their delivery to appear as commits on top of the baseline. All of their
-  output is inside `78398ff`. This is a board-process decision, not code work: accept the baseline
-  as the delivery of record, or leave the requirement unmet. Recorded as F-01.
+- **Three Work Orders cannot satisfy their delivery requirement, and are waived.** `b261c620`,
+  `351d1db4` and `6ea9b2e2` each require their delivery to appear as commits on top of the
+  baseline; all of their output is inside `78398ff`. Decided 2026-12-02 (F-01): `78398ff` is the
+  delivery of record. The six items read `accepted`, which reports apart from `met` everywhere and
+  cannot mask a failure. The underlying fact is unchanged and still stated on every row.
 - **The layout assertion does not rasterize.** `viewport-fit.test.tsx` resolves the rendered class
   names at a width; it catches a rail that no longer fits, a breakpoint raised past 1440 or a
   flexible region that lost `min-w-0`, but not content overflowing *inside* a column. React Flow
