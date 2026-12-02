@@ -120,10 +120,10 @@ function Summary({ vm }: Pick<PanelProps, 'vm'>) {
   const affected = summary.nodes - summary.nodesByDisposition.unaffected;
   return (
     <section aria-label="Analysis summary" className="border-b border-line px-4 py-2.5">
-      <h1 className="text-[15px] font-semibold text-text">
+      <h2 className="text-[15px] font-semibold text-text">
         <span className="font-mono text-[13px] font-normal text-faint">{report.input.request.id}</span>{' '}
         {report.input.request.title}
-      </h1>
+      </h2>
       <dl className="mt-1.5 flex flex-wrap items-center gap-x-5 gap-y-1 text-xs text-muted">
         <div className="flex items-baseline gap-1.5">
           <dt>Modules in view</dt>

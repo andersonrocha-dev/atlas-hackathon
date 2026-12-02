@@ -499,6 +499,7 @@ export const WORK_ORDERS: WorkOrderAudit[] = [
           test('reaches graph nodes as real buttons, usable without a mouse'),
           test('clears the selection when Escape is pressed'),
           test('names the panel its Hide button controls'),
+          test('opens with the page heading, before any section heading'),
           file('apps/atlas-web/lib/use-reduced-motion.ts'),
           contains('apps/atlas-web/app/globals.css', 'prefers-reduced-motion'),
         ],

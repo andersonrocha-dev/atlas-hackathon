@@ -32,7 +32,7 @@ That audit is executable: `pnpm check:audit` re-evaluates it against the working
 
 | Check | Result |
 | --- | --- |
-| `pnpm test` | 286 tests in 22 files, all passing |
+| `pnpm test` | 291 tests in 22 files, all passing |
 | `pnpm typecheck` | clean across all five packages |
 | `pnpm lint` | clean |
 | `pnpm check:manifest` | 41 architecture-manifest entries resolve |
@@ -90,7 +90,7 @@ canonical IDs. `check:ids` now fails if the two ever diverge again.
 | --- | --- | --- | --- |
 | QA-01 | Medium | The impact graph did not re-fit after a window resize; the pane could look empty | **fixed** |
 | QA-02 | Low | The inspector drawer could not be dismissed with `Escape` | **fixed** |
-| QA-03 | Low | The page's `h1` is preceded by four `h2`s | open (F-04) |
+| QA-03 | Low | The page's `h1` was preceded by four `h2`s | **fixed** |
 | QA-04 | Low | The UI shows the repository revision as `synthetic-rev-2841-provisional` | open (F-06) |
 
 ### QA-01 — The impact graph did not re-fit after a window resize — **fixed**
@@ -137,12 +137,26 @@ run is untouched, `Escape` with nothing selected is a no-op, and the Hide button
 controls. Re-checked in the browser at 1000px: the drawer opened on the node, `Escape` closed it and
 the graph returned to full width.
 
-### QA-03 — The page's `h1` is preceded by four `h2`s
+### QA-03 — The page's `h1` was preceded by four `h2`s — **fixed**
 
-**Severity:** low. In DOM order the headings are *Work orders*, *Selected ticket*, *Run history*,
+**Severity:** low. In DOM order the headings were *Work orders*, *Selected ticket*, *Run history*,
 *State fixtures* (all `h2`, from the left rail), then the `h1` carrying the change-request title,
-then *Timeline*. A screen-reader user navigating by heading meets four sub-headings before the
-page's main heading. There is exactly one `h1`, which is correct.
+then *Timeline*. A screen-reader user navigating by heading met four section headings before the
+page's own.
+
+**Fix:** the banner now carries the page `h1` ("Atlas / Investigations"), which comes first in the
+document, and the change-request title became an `h2` — a sibling of the rail's sections and the
+timeline, which is what they are. The outline is now `h1` followed by six `h2`s, with one `h1` and
+no skipped level, in every run state.
+
+**Rejected alternative:** reordering the DOM so the centre panel precedes the rail, with CSS
+`order` restoring the visual arrangement. That desynchronizes visual order from focus order and
+would trade this minor issue for a WCAG 2.4.3 failure.
+
+**Verified:** five tests in `apps/atlas-web/test/workspace-ui.test.tsx` assert the first heading is
+level one, that there is exactly one `h1`, that no level is skipped, that the outline holds in the
+idle and invalid-report states, and that the change request is still named in a heading. Re-checked
+in the browser: `h1 Atlas / Investigations` then six `h2`s, no skips, layout unchanged.
 
 ### QA-04 — The UI shows a revision labelled `provisional`
 
@@ -170,8 +184,8 @@ Manual observations: tabs implement roving `tabindex` with arrow-key navigation 
 selection; graph nodes are real `<button>`s with descriptive `aria-label`s and are reachable in the
 list view as well as the map; dispositions pair a glyph with a text label, so colour is never the
 only channel; the behavior matrix marks changed rows with a *Changed* badge, not just a tint.
-`Escape` dismisses the inspector drawer (QA-02, fixed). QA-03, the heading order, is the one
-accessibility defect still open.
+`Escape` dismisses the inspector drawer (QA-02, fixed) and the document outline opens with the page
+heading (QA-03, fixed). No accessibility defect remains open.
 
 At 375px the layout stacks vertically with no horizontal overflow and every control reachable.
 No console errors were logged during any run.

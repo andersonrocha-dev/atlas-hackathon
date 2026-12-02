@@ -46,13 +46,15 @@ export function Header({
 
   return (
     <header className="flex flex-wrap items-center gap-x-5 gap-y-2 bg-panel px-4 py-2.5">
-      <p className="flex items-baseline gap-2 text-sm">
+      {/* The page heading, first in the document so heading navigation starts here
+          rather than on the left rail's section headings. */}
+      <h1 className="flex items-baseline gap-2 text-sm">
         <span className="font-semibold tracking-tight text-text">Atlas</span>
         <span className="text-faint" aria-hidden="true">
           /
         </span>
         <span className="text-muted">Investigations</span>
-      </p>
+      </h1>
 
       <p className="rounded border border-review/60 bg-review/10 px-2 py-0.5 text-xs font-medium text-review">
         Synthetic demo environment

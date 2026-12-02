@@ -433,3 +433,50 @@ describe('dismissing the inspector', () => {
     expect(hide.getAttribute('aria-expanded')).toBe('true');
   });
 });
+
+describe('document outline', () => {
+  const headings = () => [...document.querySelectorAll('h1, h2, h3, h4, h5, h6')];
+  const levels = () => headings().map((h) => Number(h.tagName[1]));
+
+  it('opens with the page heading, before any section heading', () => {
+    render(<Workspace />);
+    analyze();
+    playToEnd();
+    // A screen-reader user navigating by heading should meet the page's own
+    // heading first, not four of the left rail's section headings.
+    expect(levels()[0]).toBe(1);
+  });
+
+  it('has exactly one level-one heading', () => {
+    render(<Workspace />);
+    analyze();
+    playToEnd();
+    expect(levels().filter((level) => level === 1)).toHaveLength(1);
+  });
+
+  it('never skips a heading level', () => {
+    render(<Workspace />);
+    analyze();
+    playToEnd();
+    const seen = levels();
+    for (let i = 1; i < seen.length; i++) {
+      expect(seen[i]! - seen[i - 1]!, `${seen[i - 1]} → ${seen[i]}`).toBeLessThanOrEqual(1);
+    }
+  });
+
+  it('keeps the outline sound in the idle and invalid states too', () => {
+    render(<Workspace />);
+    expect(levels()[0], 'idle').toBe(1);
+    selectSource('Invalid report');
+    expect(levels()[0], 'invalid report').toBe(1);
+    expect(levels().filter((level) => level === 1), 'invalid report').toHaveLength(1);
+  });
+
+  it('still names the change request in a heading', () => {
+    render(<Workspace />);
+    analyze();
+    playToEnd();
+    const named = headings().filter((h) => h.textContent?.includes('CVS-DEMO-2841'));
+    expect(named.length).toBeGreaterThan(0);
+  });
+});
