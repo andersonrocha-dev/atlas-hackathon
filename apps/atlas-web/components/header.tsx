@@ -1,3 +1,4 @@
+import Link from 'next/link';
 import { modeLabel, originLabel } from '../lib/provenance';
 import type { WorkspaceStatus } from '../lib/view-model';
 import type { PanelProps, Source } from './workspace';
@@ -63,6 +64,9 @@ export function Header({
         <span className="font-semibold">{mode}</span>
         {origin && <span className="text-verify/80">, {origin}</span>}
       </p>
+      <Link href="/how-it-works" className="text-xs text-muted underline-offset-2 hover:text-text hover:underline">
+        How it works
+      </Link>
 
       <div className="ml-auto flex items-center gap-3">
         <p role="status" aria-live="polite" className={`rounded border px-2 py-0.5 text-xs ${STATUS_STYLE[vm.status]}`}>
