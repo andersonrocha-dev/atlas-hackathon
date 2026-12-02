@@ -25,11 +25,12 @@ Regenerate the tables with `pnpm check:audit --markdown`.
 | 1e032e0e | Workspace and shared investigation report contract | 16 / 16 | **complete** |
 | b261c620 | Business rules, tickets, dataset | 16 / 18 | **incomplete** |
 | 351d1db4 | Seeded Portal code and tests | 19 / 21 | **incomplete** |
-| 6ea9b2e2 | Workspace UI shell | 19 / 22 | **incomplete** |
+| 6ea9b2e2 | Workspace UI shell | 20 / 22 | **incomplete** |
 
 Three Work Orders are incomplete on **one thing only**, and it is the same thing in each: the
 requirement that their delivery show up as commits on top of the baseline. Nothing in their
-substance is missing. The next section explains why that cannot be fixed by writing code.
+substance is missing, and nothing is unverified: every other item is `met` and cites its evidence.
+The next section explains why that one thing cannot be fixed by writing code.
 
 ## The baseline-commit problem
 
@@ -51,10 +52,30 @@ This is a board-process question, not a code change. The decision available is w
 `78398ff` as the delivery of record for those three Work Orders. `1e032e0e` has no such requirement,
 which is why it reads complete.
 
-Work Order `6ea9b2e2` additionally has one acceptance criterion recorded as **not verifiable**: that
-at 1440×900 the graph, tabs, inspector and timeline are all visible without horizontal scrolling.
-It was observed by hand during the exploratory pass and held, but no automated check asserts it, and
-an unasserted observation is not evidence.
+## The 1440×900 criterion
+
+`6ea9b2e2` AC8 — at 1440×900 the graph, tabs, inspector and timeline are all visible without
+horizontal scrolling — was recorded as **not verifiable** in the first pass of this audit: observed
+by hand, asserted by nothing, and an unasserted observation is not evidence. It now reads `met`.
+
+What asserts it is `apps/atlas-web/test/viewport-fit.test.tsx`, which reads the responsive class
+names the components actually render and resolves them at a width, so the test computes the grid
+from the same strings the browser does rather than from a copy of its numbers. At 1440 it checks
+that the panel row is three columns with the flexible one in the middle, that the two fixed columns
+fit with room to spare, that the inspector holds its own column instead of covering the centre
+panel, and that nothing — a clipping shell, `min-w-0` on both flexible regions — can push the page
+wider than the viewport. Moving a rail by a few pixels is allowed; a rail that no longer fits at
+1440 is not.
+
+The model was checked against the real thing. At exactly 1440×900 the browser computes the columns
+as `252px 844px 344px` — the same 844 the test derives — with `scrollWidth` equal to `clientWidth`,
+the inspector `position: static`, and all four regions inside the viewport. At 1000px the browser
+switches to `220px 780px` with the inspector `position: fixed`, which is the drawer the test
+predicts below the breakpoint.
+
+Two things the test cannot see, both checked by eye instead and recorded in `docs/qa-report.md`: an
+overflow of content *inside* a column, and the graph's own nodes, which React Flow places from a
+measured container and so does not draw under jsdom.
 
 ## Verdict tables
 
@@ -164,7 +185,7 @@ an unasserted observation is not evidence.
 | # | Item | Verdict | Evidence |
 | --- | --- | --- | --- |
 | R1 | A sample investigation report for CVS-DEMO-2841 exists, passes the shared contract's validation, and is marked mode 'replay' with original mode 'synthetic-fixture' | met | `packages/demo-fixtures/reports/cvs-demo-2841.replay.json`<br>`packages/demo-fixtures/reports/cvs-demo-2841.replay.json → "originalMode": "synthetic-fixture"`<br>`test "loads as a completed recorded replay of a synthetic fixture"` |
-| R2 | The workspace follows the spec §6.3 layout at 1440×900 and stays usable at a narrower width | met | `apps/atlas-web/components/workspace.tsx → <LeftRail`<br>`apps/atlas-web/components/workspace.tsx → <CenterPanel`<br>`apps/atlas-web/components/workspace.tsx → <Inspector`<br>`apps/atlas-web/components/workspace.tsx → <Timeline` |
+| R2 | The workspace follows the spec §6.3 layout at 1440×900 and stays usable at a narrower width | met | `apps/atlas-web/components/workspace.tsx → <LeftRail`<br>`apps/atlas-web/components/workspace.tsx → <CenterPanel`<br>`apps/atlas-web/components/workspace.tsx → <Inspector`<br>`apps/atlas-web/components/workspace.tsx → <Timeline`<br>`test "fits the graph, tabs, inspector and timeline without horizontal overflow"`<br>`test "gives the centre panel more room when the inspector is collapsed"` |
 | R3 | A visible 'Synthetic demo environment' label and a visible run-mode label ('Recorded replay') are always on screen | met | `apps/atlas-web/components/header.tsx → Synthetic demo environment`<br>`apps/atlas-web/lib/provenance.ts → replay: 'Recorded replay'`<br>`test "is visible before, during and after the replay"`<br>`test "shows the synthetic environment label and never claims a live run"` |
 | R4 | Clicking 'Analyze change' starts a replay with a run ID, plays the timeline events in order, and progressively reveals graph nodes and findings | met | `test "moves from idle through running to completed"`<br>`test "are one per event, monotonic, and complete at the end"`<br>`test "is identical across two runs"` |
 | R5 | The impact graph uses a stable layered layout, distinguishes dispositions and direct versus transitive paths, shows a legend, and supports zoom, pan, fit-to-view, reset and filtering by disposition | met | `test "is deterministic"`<br>`test "marks the first hop of a path as direct and later hops as transitive"`<br>`apps/atlas-web/components/graph-view.tsx → Legend`<br>`apps/atlas-web/components/graph-view.tsx → fitView`<br>`test "fits when the container changes size"` |
@@ -188,7 +209,7 @@ an unasserted observation is not evidence.
 | AC5 | Loading a report with status 'failed' shows a failure state, not a success | met | `test "shows a failed run as an alert with no success summary"`<br>`test "records a failed outcome rather than completed"` |
 | AC6 | Every finding, node and plan step can be reached and opened with the keyboard alone | met | `test "reaches graph nodes as real buttons, usable without a mouse"`<br>`apps/atlas-web/components/findings-view.tsx → aria-pressed`<br>`apps/atlas-web/components/plan-view.tsx → aria-pressed` |
 | AC7 | Nowhere in the UI does the text claim live CHIRON execution | met | `test "never claims live CHIRON execution outside the mode-gated label"`<br>`test "shows the synthetic environment label and never claims a live run"` |
-| AC8 | At 1440×900 the graph, tabs, inspector and timeline are all visible without horizontal scrolling | not verifiable | a rendered-layout claim; observed by hand but no automated check asserts it |
+| AC8 | At 1440×900 the graph, tabs, inspector and timeline are all visible without horizontal scrolling | met | `test "fits the graph, tabs, inspector and timeline without horizontal overflow"`<br>`test "keeps the timeline on screen at 900 tall"`<br>`test "turns the inspector into a drawer only below the three-column breakpoint"`<br>`apps/atlas-web/lib/viewport.ts` |
 | AC9 | The delivery for this Work Order shows up as commits in the repository on top of the baseline commit | NOT MET | all of this Work Order's output is inside the baseline commit 78398ff, not in a commit on top of it; nothing short of rewriting history or inventing commits could change that, so it stays not met |
 
 ## Evidence corrections made under this Work Order
@@ -234,6 +255,6 @@ Reported, not built — WO-E551AA excludes implementing what the audit finds.
 | F-02 | ~~Fix QA-01: re-fit the impact graph on container resize~~ — **done**, `apps/atlas-web/lib/fit-on-resize.ts` | 6ea9b2e2 R5 |
 | F-03 | ~~Fix QA-02 and its `aria-controls` asymmetry: dismiss the inspector drawer with `Escape`~~ — **done**, `Escape` clears the selection | 6ea9b2e2 R11 |
 | F-04 | ~~Fix QA-03: order the headings so the `h1` precedes the rail's `h2`s~~ — **done**, the banner carries the page `h1` | 6ea9b2e2 R11 |
-| F-05 | Assert the 1440×900 layout automatically so `6ea9b2e2` AC8 stops being not verifiable | 6ea9b2e2 AC8 |
+| F-05 | ~~Assert the 1440×900 layout automatically so `6ea9b2e2` AC8 stops being not verifiable~~ — **done**, `apps/atlas-web/test/viewport-fit.test.tsx` resolves the rendered classes at a width | 6ea9b2e2 AC8 |
 | F-06 | ~~Decide whether `repositoryRevision` should be a real content hash of the fixture root (spec §7.1)~~ — **done**, it is `demo-target@<12 hex>` and `check:evidence` verifies it | 1e032e0e |
 | F-07 | Decide whether `minimal-report.json` should be re-pointed at real fixture paths or stay an illustrative schema fixture | 1e032e0e R6 |

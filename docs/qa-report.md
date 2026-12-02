@@ -13,7 +13,7 @@ commit `78398ff`, plus the evidence reconciliation this Work Order authorises.
 | 1e032e0e | Workspace and shared investigation report contract | 16 / 16 | **complete** |
 | b261c620 | Business rules, tickets, dataset | 16 / 18 | **incomplete** |
 | 351d1db4 | Seeded Portal code and tests | 19 / 21 | **incomplete** |
-| 6ea9b2e2 | Workspace UI shell | 19 / 22 | **incomplete** |
+| 6ea9b2e2 | Workspace UI shell | 20 / 22 | **incomplete** |
 
 The three incomplete verdicts fail on **one thing only, and the same thing in each**: the
 requirement that their delivery show up as commits on top of the baseline commit. Their output was
@@ -21,9 +21,9 @@ written before the repository existed and arrived inside `78398ff`, so no such c
 none can be created honestly. Nothing in their substance is missing. `1e032e0e` carries no such
 requirement, which is why it reads complete.
 
-`6ea9b2e2` also has one criterion recorded **not verifiable**: that at 1440×900 the graph, tabs,
-inspector and timeline are visible without horizontal scrolling. Observed by hand and it held, but
-no automated check asserts it.
+Nothing else is unverified: every other item is `met` and cites a path, a test, a command or a
+commit. The 1440×900 criterion, which the first pass of this audit recorded as **not verifiable**,
+is now asserted by `apps/atlas-web/test/viewport-fit.test.tsx` and agrees with the browser.
 
 Requirement by requirement, with every citation, in [docs/completion-audit.md](completion-audit.md).
 That audit is executable: `pnpm check:audit` re-evaluates it against the working tree.
@@ -32,7 +32,7 @@ That audit is executable: `pnpm check:audit` re-evaluates it against the working
 
 | Check | Result |
 | --- | --- |
-| `pnpm test` | 301 tests in 22 files, all passing |
+| `pnpm test` | 315 tests in 23 files, all passing |
 | `pnpm typecheck` | clean across all five packages |
 | `pnpm lint` | clean |
 | `pnpm check:manifest` | 41 architecture-manifest entries resolve |
@@ -45,14 +45,14 @@ That audit is executable: `pnpm check:audit` re-evaluates it against the working
 
 | Script | Guards | Proof it has teeth |
 | --- | --- | --- |
-| `scripts/check-evidence.ts` | every `Evidence` entry resolves to a real file and its excerpt is exactly those lines | `scripts/test/evidence.test.ts` (18 tests): a tampered excerpt, a wrong path, an out-of-range anchor and a symlink escape each fail the check |
+| `scripts/check-evidence.ts` | every `Evidence` entry resolves to a real file and its excerpt is exactly those lines | `scripts/test/evidence.test.ts` (28 tests): a tampered excerpt, a wrong path, an out-of-range anchor and a symlink escape each fail the check |
 | `scripts/check-ids.ts` | cross-artifact ID integrity between rules, tickets, acceptance criteria, scenarios, dataset and the report | `scripts/test/ids.test.ts` (19 tests): a ticket citing `BR-99` fails; so does a report whose criteria diverge from its ticket |
 | `scripts/check-hygiene.ts` | repository-wide scan for credentials, personal/clinical data, and any naming of CVS that is not a disclaimer | `scripts/test/hygiene.test.ts` (15 tests): planted key shapes, addresses and un-disclaimed branding each fail |
 | `scripts/check-audit.ts` | all 77 Work Order requirements and acceptance criteria, each against its citations | `scripts/test/audit.test.ts` (15 tests): hiding the submission policy module turns three requirements `not met` and the Work Order `incomplete`; an item evidenced only by a note can never be `met` |
 
 ### UI and replay suites added
 
-- `apps/atlas-web/test/workspace-ui.test.tsx` (19 tests) drives the rendered DOM through the spec
+- `apps/atlas-web/test/workspace-ui.test.tsx` (28 tests) drives the rendered DOM through the spec
   §10.2 items that apply to P0: replay start to completion, evidence opened from a graph node, the
   disposition filter with coherent counts, the behavior matrix, the failure and invalid-report
   states, the visible run-mode label and keyboard access.
@@ -61,6 +61,12 @@ That audit is executable: `pnpm check:audit` re-evaluates it against the working
 - `apps/atlas-web/test/replay-determinism.test.tsx` (9 tests): two runs produce identical ordered
   event lists and identical reveal frames, and the running workspace renders the same timeline the
   second time and when skipped rather than played.
+- `apps/atlas-web/test/viewport-fit.test.tsx` (14 tests) asserts the §6.3 layout at 1440×900 by
+  resolving the components' own responsive class names at a width, so the test reads the grid from
+  the same strings the browser does instead of a copy of its numbers.
+  **Verified against its acceptance criterion:** widening the left rail to 1200px fails it with
+  "expected 1544 to be less than 1440"; raising the inspector breakpoint above 1440 fails it;
+  dropping `min-w-0` from the timeline fails it; moving the rail from 252px to 260px does not.
 
 ## Evidence reconciliation
 
@@ -212,8 +218,13 @@ No console errors were logged during any run.
   `6ea9b2e2` each require their delivery to appear as commits on top of the baseline. All of their
   output is inside `78398ff`. This is a board-process decision, not code work: accept the baseline
   as the delivery of record, or leave the requirement unmet. Recorded as F-01.
-- **`6ea9b2e2` AC8 is not verifiable.** The 1440×900 layout was observed by hand and held, but an
-  unasserted observation is not evidence. Recorded as F-05.
+- **The layout assertion does not rasterize.** `viewport-fit.test.tsx` resolves the rendered class
+  names at a width; it catches a rail that no longer fits, a breakpoint raised past 1440 or a
+  flexible region that lost `min-w-0`, but not content overflowing *inside* a column. React Flow
+  also draws no nodes under jsdom, because it places them from a measured container. Both were
+  checked in the browser instead, at 1440×900, and both held: 21 nodes drawn, `scrollWidth` equal
+  to `clientWidth`. A browser-driven check would close the gap and was rejected for now — the
+  browser download it needs is an external network dependency, which `1e032e0e` forbids.
 - `packages/analysis-contracts/fixtures/valid/minimal-report.json` still uses the retired
   `ac-employee-own` ID scheme and evidence paths that do not exist in `demo-target`. That is
   deliberate — it is a schema fixture, not a sample report — and `check:evidence` only scans

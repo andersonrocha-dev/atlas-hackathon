@@ -421,6 +421,8 @@ export const WORK_ORDERS: WorkOrderAudit[] = [
           contains('apps/atlas-web/components/workspace.tsx', '<CenterPanel'),
           contains('apps/atlas-web/components/workspace.tsx', '<Inspector'),
           contains('apps/atlas-web/components/workspace.tsx', '<Timeline'),
+          test('fits the graph, tabs, inspector and timeline without horizontal overflow'),
+          test('gives the centre panel more room when the inspector is collapsed'),
           note('observed at 1440×900 and at 375px during the exploratory pass; see docs/qa-report.md'),
         ],
       },
@@ -566,11 +568,17 @@ export const WORK_ORDERS: WorkOrderAudit[] = [
       {
         id: 'AC8',
         text: 'At 1440×900 the graph, tabs, inspector and timeline are all visible without horizontal scrolling',
-        evidence: [note('observed at 1440×900 during the exploratory pass; all four regions visible, no horizontal scroll')],
-        knownVerdict: {
-          verdict: 'not_verifiable',
-          because: 'a rendered-layout claim; observed by hand but no automated check asserts it',
-        },
+        evidence: [
+          test('fits the graph, tabs, inspector and timeline without horizontal overflow'),
+          test('keeps the timeline on screen at 900 tall'),
+          test('turns the inspector into a drawer only below the three-column breakpoint'),
+          file('apps/atlas-web/lib/viewport.ts'),
+          note(
+            'the test resolves the layout at 1440×900 from the classes the components render, and the browser ' +
+              'agrees with it: 252px 844px 344px, scrollWidth 1440 = clientWidth, inspector position static. ' +
+              'It does not rasterize, so an overflow inside a column stays a visual check; see docs/qa-report.md',
+          ),
+        ],
       },
       {
         id: 'AC9',

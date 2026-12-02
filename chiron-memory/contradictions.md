@@ -17,3 +17,7 @@ What: resizing the window re-fits the graph automatically; the earlier note that
 ## Escape dismisses the inspector drawer
 
 What: pressing `Escape` clears the selection, which closes the inspector drawer at narrow widths; the QA-02 finding that the repository had no `Escape` handler is resolved · Why: supersedes that defect record; the listener lives in `Workspace` and is attached only while something is selected · Where: apps/atlas-web/components/workspace.tsx.
+
+## The 1440×900 layout is asserted automatically
+
+What: `6ea9b2e2` AC8 is `met`, not `not verifiable`; the earlier note that the layout was observed by hand with no automated check no longer holds · Why: supersedes that record — `apps/atlas-web/test/viewport-fit.test.tsx` asserts it, and the audit now reports 0 not verifiable · Where: apps/atlas-web/test/viewport-fit.test.tsx, docs/completion-audit.md.
